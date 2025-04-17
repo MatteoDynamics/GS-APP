@@ -1,93 +1,301 @@
-# GroundStation
+# Ground Station
+
+![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)
+![Java](https://img.shields.io/badge/Java-17-orange.svg)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.4-green.svg)
+![JavaFX](https://img.shields.io/badge/JavaFX-17.0.2-red.svg)
+
+System stacji naziemnej do komunikacji z rakietą sondującą R7 w kole naukowym PWr in Space.
+
+## 📋 Spis treści
+
+- [Opis projektu](#opis-projektu)
+- [Wymagania projektowe](#wymagania-projektowe)
+- [Architektura systemu](#architektura-systemu)
+- [Technologie](#technologie)
+- [Struktura projektu](#struktura-projektu)
+- [Interfejs użytkownika](#interfejs-użytkownika)
+- [Protokół komunikacyjny](#protokół-komunikacyjny)
+- [Moduły funkcjonalne](#moduły-funkcjonalne)
+- [Instalacja i uruchomienie](#instalacja-i-uruchomienie)
+- [Testowanie](#testowanie)
+- [Autorzy](#autorzy)
+
+## 📖 Opis projektu
+
+Ground Station to kompleksowy system stacji naziemnej zaprojektowany do komunikacji z rakietą sondującą R7 wyposażoną w moduł telemetryczny. Aplikacja umożliwia odbieranie danych telemetrycznych, wyświetlanie pozycji rakiety na mapie w czasie rzeczywistym, monitorowanie parametrów lotu oraz sterowanie sekwencją startową.
+
+System wykorzystuje komunikację przez port szeregowy UART do łączenia się z stm32 z modułem radiowym operującym na częstotliwościach UHF (868 MHz i 915 MHz) z modulacją LoRa. Dane są standaryzowane przy użyciu Protocol Buffers, co zapewnia niezawodność transmisji.
+
+
+## 🚀 Wymagania projektowe
+
+- **#010** Aplikacja z interfejsem GUI pokazującym dane i pozycję rakiety
+- **#020** Płytka komunikacyjna operująca na częstotliwości UHF 868 MHz i 915 MHz
+- **#030** Panel operatora z mechanicznymi przełącznikami
+  - **#031** Przełączniki mechaniczne w panelu operatora
+  - **#032** Panel operatora zawierający przełączniki Safe-arm, przycisk zapłonu, diody stanu
+- **#040** Wewnętrzne redundantne źródło zasilania
+- **#050** Czas pracy na baterii minimum 8h
+- **#060** Zasilanie z baterii wewnętrznej lub przez port USB
+- **#070** Kompatybilność z anteną SAR
+- **#080** Wodoszczelna obudowa
+- **#090** Procesor oparty na architekturze ARM
+- **#100** Własny frontend RF (np. dopasowanie impedancji)
+- **#110** Modulacja sygnału w standardzie LoRa
+- **#120** Płytki PCB zaprojektowane w Altium Designer, co najmniej 4 warstwy
+- **#130** Możliwość obsługi 2 anten
+- **#140** Standaryzacja pakietów danych (np. Protocol Buffers)
+
+## 🏗️ Architektura systemu
+
+System Ground Station składa się z dwóch głównych komponentów:
+1. **Aplikacja desktopowa** - interfejs użytkownika, przetwarzanie i wizualizacja danych, logika biznesowa
+2. **Moduł sprzętowy** - układ elektroniczny z mikrokontrolerem STM32, modułem LoRa, antenami i zasilaniem
+
+Komunikacja między komponentami odbywa się przez port szeregowy UART.
 
 
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### Diagram komponentów:
 
 ```
-cd existing_repo
-git remote add origin https://zts.ita.pwr.wroc.pl/gitlab/Patryk.Kowalski_267671/groundstation.git
-git branch -M master
-git push -uf origin master
++----------------------+         +------------------------+
+|  Aplikacja Desktop   |         |   Moduł Sprzętowy      |
+|  (Java + JavaFX)     |         |   (STM32 + LoRa)       |
+|                      |  UART   |                        |
+|  [Interfejs użytk.]<-|-------->|<-[Moduł LoRa]--+       |
+|  [Usługi danych]     |         |                |       |
+|  [Baza danych]       |         |                v       |
+|  [Moduł komunikacji] |         |           [Anteny UHF] |
++----------------------+         +------------------------+
+                                          ^
+                                          |
+                                 +------------------+
+                                 | Rakieta R7       |
+                                 | [Moduł telemetr.]|
+                                 +------------------+
 ```
 
-## Integrate with your tools
+## 🛠️ Technologie
 
-- [ ] [Set up project integrations](https://zts.ita.pwr.wroc.pl/gitlab/Patryk.Kowalski_267671/groundstation/-/settings/integrations)
+### Aplikacja desktopowa:
+- **Język**: Java 17
+- **Framework aplikacji**: Spring Boot 3.4.4
+- **Interfejs użytkownika**: JavaFX 17.0.2
+- **Obsługa portu szeregowego**: jSerialComm 2.9.3
+- **Standaryzacja danych**: Protocol Buffers 3.22.3
+- **Wykresy**: JFreeChart 1.5.4
+- **Mapy**: JXMapViewer2 2.6
+- **Baza danych**: H2 Database (embedded)
+- **Zarządzanie projektem**: Maven
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Moduł sprzętowy:
+- **Mikrokontroler**: STM32.... 
+- **Moduł radiowy**: LoRa 868/915 MHz
+- **PCB Design**: Altium Designer
+- **Programowanie**: C/C++
 
-## Test and Deploy
+## 📁 Struktura projektu
 
-Use the built-in continuous integration in GitLab.
+```
+src/main/java/pl/pwr/groundstation/
+├── GroundstationApplication.java    # Główna klasa aplikacji
+├── controller/                      # Kontrolery UI
+│   ├── MainController.java
+│   
+│   
+├── model/                           # Modele danych
+│   
+│    
+│   
+│   
+├── service/                         # Usługi biznesowe
+│   
+│   
+│   
+│   
+├── communication/                   # Obsługa komunikacji
+│    
+│   
+│   
+│   
+│       
+├── repository/                      # Dostęp do danych
+│   
+│   
+├── config/                          # Konfiguracje Spring
+│   └── AppConfig.java
+└── util/                            # Klasy pomocnicze
+    ├──
+    
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+src/main/resources/
+├── fxml/                            # Pliki układu UI
+│   ├── main.fxml
+│   ├── 
+│   └── 
+├── css/                             # Style
+│   └── styles.css
+├── images/                          # Obrazy i ikony
+├── application.properties           # Konfiguracja Spring Boot
+```
 
-***
+## 📊 Interfejs użytkownika
 
-# Editing this README
+Interfejs użytkownika Ground Station składa się z kilku głównych komponentów:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. **Panel kontrolny** - zaawansowany pasek narzędzi zawierający:
+   - Wybór i konfigurację portu szeregowego
+   - Przyciski do zarządzania połączeniem
+   - Panel bezpieczeństwa z funkcjami ARM/DISARM
+   - Wskaźniki stanu systemu i połączenia
 
-## Suggestions for a good README
+2. **Panel telemetryczny** - wyświetla bieżące dane z rakiety:
+   - Wysokość, prędkość, przyspieszenie
+   - Temperatura, ciśnienie, inne parametry środowiskowe
+   - Poziom baterii i stan systemów
+   - Wykresy zmian parametrów w czasie rzeczywistym
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+3. **Panel mapy** - wizualizacja pozycji i trajektorii rakiety:
+   - Mapa z aktualną pozycją rakiety
+   - Ślad trajektorii lotu
+   - Informacje o współrzędnych geograficznych
+   - Dane GPS (prędkość, wysokość, liczba satelitów)
 
-## Name
-Choose a self-explaining name for your project.
+4. **Panel logów** - rejestrowanie wszystkich zdarzeń:
+   - Logi komunikacji
+   - Ostrzeżenia i błędy
+   - Historia komend
+   - Filtrowanie i wyszukiwanie wpisów
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+5. **Panel operatora** - zarządzanie misją:
+   - Przyciski do sterowania sekwencją startową
+   - Konfiguracja parametrów misji
+   - Przyciski bezpieczeństwa (w tym przycisk ABORT)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+![Mockup interfejsu](https://via.placeholder.com/800x600?text=Mockup+Interfejsu+Użytkownika)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## 🔄 Protokół komunikacyjny
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Komunikacja między stacją naziemną a rakietą odbywa się przy użyciu protokołu binarnego opartego na Protocol Buffers. Format pakietu danych:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```
++----------------+----------------+--------------------+----------------+
+| Header (4B)    | Type (1B)      | Payload (Variable) | Checksum (2B)  |
++----------------+----------------+--------------------+----------------+
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- **Header**: Stały ciąg bajtów oznaczający początek pakietu (0xAA, 0x55, 0xAA, 0x55)
+- **Type**: Typ pakietu (Telemetria, GPS, Status, Komenda)
+- **Payload**: Dane w formacie Protocol Buffers
+- **Checksum**: Suma kontrolna CRC-16
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Typy pakietów:
+1. **Telemetria (0x01)** - podstawowe dane telemetryczne
+2. **GPS (0x02)** - dane lokalizacyjne
+3. **Status (0x03)** - stan systemów rakiety
+4. **Command (0x04)** - komendy wysyłane do rakiety
+5. **Acknowledgment (0x05)** - potwierdzenie odbioru komendy
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Przykładowe komendy:
+- `STATUS` - zapytanie o bieżący stan
+- `ARM` - uzbrojenie systemu
+- `DISARM` - rozbrojenie systemu
+- `SET_PARAM` - ustawienie parametru
+- `GET_PARAM` - odczyt parametru
+- `ABORT` - przerwanie misji
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 🧩 Moduły funkcjonalne
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 1. Moduł komunikacji
+- Obsługa portu szeregowego UART
+- Implementacja protokołu komunikacyjnego
+- Buforowanie i kolejkowanie wiadomości
+- Wykrywanie i obsługa błędów transmisji
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### 2. Moduł telemetrii
+- Przetwarzanie danych telemetrycznych
+- Analiza parametrów lotu
+- Wykrywanie sytuacji awaryjnych
+- Generowanie statystyk i raportów
 
-## License
-For open source projects, say how it is licensed.
+### 3. Moduł GPS
+- Przetwarzanie danych lokalizacyjnych
+- Obliczanie trajektorii
+- Prognozowanie lądowania
+- Integracja z systemem map
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 4. Moduł bezpieczeństwa
+- Implementacja procedur ARM/DISARM
+- Monitorowanie stanu rakiety
+- Procedury awaryjne
+- Protokół bezpieczeństwa misji
+
+### 5. Moduł UI
+- Interaktywny interfejs użytkownika
+- Wizualizacja danych
+- Obsługa zdarzeń użytkownika
+- Responsywność interfejsu
+
+### 6. Moduł logowania
+- Rejestrowanie zdarzeń systemowych
+- Zapis historii komunikacji
+- Eksport logów do pliku
+- Analiza problemów
+
+## 🖥️ Instalacja i uruchomienie
+
+### Wymagania systemowe:
+
+### Instalacja:
+
+
+
+### Konfiguracja:
+
+Aplikacja domyślnie używa pliku `application.properties` do konfiguracji. Wybrane parametry:
+
+```properties
+# Port szeregowy
+serial.baudrate=9600
+serial.databits=8
+serial.stopbits=1
+serial.parity=0
+
+# Baza danych
+spring.datasource.url=jdbc:h2:file:./data/groundstation
+spring.datasource.username=sa
+spring.datasource.password=password
+
+# Logowanie
+logging.level.pl.pwr.groundstation=INFO
+logging.file.name=logs/groundstation.log
+```
+
+## 🧪 Testowanie
+
+### Testy z użyciem płytki STM32L476 Nucleo:
+
+1. Podłącz płytkę STM32L476 Nucleo do komputera przez USB
+2. Załaduj oprogramowanie testowe na płytkę
+3. Uruchom aplikację Ground Station
+4. Wybierz odpowiedni port szeregowy
+5. Naciśnij "Połącz"
+
+Płytka będzie wysyłać symulowane dane telemetryczne i GPS, pozwalając na testowanie funkcjonalności aplikacji bez dostępu do faktycznej rakiety.
+
+### Przeprowadzanie testów:
+1. **Testy komunikacji** - sprawdzenie stabilności połączenia UART
+2. **Testy telemetrii** - weryfikacja poprawności przetwarzania danych
+3. **Testy GPS** - sprawdzenie dokładności wyświetlania pozycji
+4. **Testy obciążeniowe** - sprawdzenie wydajności przy dużej ilości danych
+5. **Testy bezpieczeństwa** - weryfikacja procedur awaryjnych
+
+## 👥 Autorzy
+
+Projekt realizowany w ramach kursu "Projekt Zespołowy" przez:
+- Mateusz Kłosiński
+- Patryk Kowalski
+- Michał Węgrzynowski
