@@ -21,7 +21,7 @@ public class GroundstationApplication extends Application {
     }
 
     @Override
-    public void init() throws Exception {
+    public void init() {
         springContext = SpringApplication.run(GroundstationApplication.class);
     }
 
@@ -37,7 +37,7 @@ public class GroundstationApplication extends Application {
     }
 
     @Override
-    public void stop() throws Exception {
+    public void stop() {
         springContext.close();
         System.exit(0);
     }

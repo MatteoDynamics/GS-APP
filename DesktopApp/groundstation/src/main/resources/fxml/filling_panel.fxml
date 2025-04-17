@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="pl.pwr.groundstation.controller.FillingController"
+            style="-fx-padding: 20;">
+
+    <top>
+        <VBox spacing="10">
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label text="Filling Control" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Status:"/>
+                <Label fx:id="fillingStatusLabel" text="IDLE" style="-fx-text-fill: gray;"/>
+            </HBox>
+
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label text="Target Pressure:"/>
+                <TextField fx:id="targetPressureField" prefWidth="100" promptText="0.0"/>
+                <Label text="bar"/>
+                <Button text="Set Target" />
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Current Pressure:"/>
+                <Label fx:id="currentPressureLabel" text="0.0 bar" style="-fx-font-weight: bold;"/>
+            </HBox>
+
+            <Separator/>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.6" orientation="HORIZONTAL">
+
+            <!-- Schematic View -->
+            <Pane style="-fx-background-color: #f5f5f5;">
+                <!-- Simplified tank schematic - can be expanded with actual graphics -->
+                <VBox spacing="20" alignment="CENTER" layoutX="50" layoutY="50">
+                    <Label text="System Schematic" style="-fx-font-weight: bold;"/>
+
+                    <HBox spacing="30" alignment="CENTER">
+                        <!-- Tank 1 -->
+                        <VBox spacing="10" alignment="CENTER">
+                            <Label text="Ox Tank 1"/>
+                            <Rectangle width="60" height="120" arcWidth="10" arcHeight="10"
+                                       style="-fx-fill: white; -fx-stroke: black; -fx-stroke-width: 2;"/>
+                            <ProgressBar fx:id="tank1FillBar" progress="0.0" prefWidth="60"/>
+                            <Label fx:id="tank1FillLabel" text="0%"/>
+                            <HBox spacing="5">
+                                <Button text="Fill" />
+                                <Button text="Vent" />
+                            </HBox>
+                        </VBox>
+
+                        <!-- Tank 2 -->
+                        <VBox spacing="10" alignment="CENTER">
+                            <Label text="Ox Tank 2"/>
+                            <Rectangle width="60" height="120" arcWidth="10" arcHeight="10"
+                                       style="-fx-fill: white; -fx-stroke: black; -fx-stroke-width: 2;"/>
+                            <ProgressBar fx:id="tank2FillBar" progress="0.0" prefWidth="60"/>
+                            <Label fx:id="tank2FillLabel" text="0%"/>
+                            <HBox spacing="5">
+                                <Button text="Fill" />
+                                <Button text="Vent" />
+                            </HBox>
+                        </VBox>
+
+                        <!-- N2 Tank -->
+                        <VBox spacing="10" alignment="CENTER">
+                            <Label text="N2 Tank"/>
+                            <Rectangle width="60" height="120" arcWidth="10" arcHeight="10"
+                                       style="-fx-fill: white; -fx-stroke: black; -fx-stroke-width: 2;"/>
+                            <ProgressBar fx:id="n2TankFillBar" progress="0.8" prefWidth="60"/>
+                            <Label fx:id="n2TankFillLabel" text="80%"/>
+                            <HBox spacing="5">
+                                <Button text="Fill" />
+                                <Button text="Vent" />
+                            </HBox>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </Pane>
+
+            <!-- Control Panel -->
+            <VBox spacing="20" style="-fx-padding: 20;">
+                <Label text="Filling Control Panel" style="-fx-font-weight: bold;"/>
+
+                <VBox spacing="10" style="-fx-padding: 10; -fx-border-color: #cccccc; -fx-border-radius: 5;">
+                    <Label text="Fill Operation" style="-fx-font-weight: bold;"/>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Fill Rate:"/>
+                        <Slider fx:id="fillRateSlider" min="0" max="100" value="50" prefWidth="150"
+                                showTickLabels="true" showTickMarks="true"/>
+                        <Label fx:id="fillRateLabel" text="50%"/>
+                    </HBox>
+
+                    <HBox spacing="10">
+                        <Button text="Start Fill"  style="-fx-base: #ccffcc;"/>
+                        <Button text="Pause Fill" />
+                        <Button text="Abort Fill"  style="-fx-base: #ffcccc;"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="10" style="-fx-padding: 10; -fx-border-color: #cccccc; -fx-border-radius: 5;">
+                    <Label text="Fill Parameters" style="-fx-font-weight: bold;"/>
+
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Ox Tank Target:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="oxTargetField" promptText="5.5" prefWidth="80"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="bar" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+
+                        <Label text="Fill Hysteresis:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="hysteresisField" promptText="0.2" prefWidth="80"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="bar" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+
+                        <Label text="Max Fill Time:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <TextField fx:id="maxFillTimeField" promptText="300" prefWidth="80"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="sec" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+
+                        <HBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="3"
+                              GridPane.columnSpan="3">
+                            <Button text="Apply Parameters" />
+                            <Button text="Reset to Default" />
+                        </HBox>
+                    </GridPane>
+                </VBox>
+
+                <VBox spacing="10" style="-fx-padding: 10; -fx-border-color: #cccccc; -fx-border-radius: 5;">
+                    <Label text="Tank Temperatures" style="-fx-font-weight: bold;"/>
+
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Ox Tank 1:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="oxTank1TempLabel" text="22.5 °C" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Button text="Heating" fx:id="oxTank1HeatingButton"
+                                GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+
+                        <Label text="Ox Tank 2:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="oxTank2TempLabel" text="22.3 °C" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Button text="Heating" fx:id="oxTank2HeatingButton"
+                                GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+
+                        <Label text="N2 Tank:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <Label fx:id="n2TankTempLabel" text="21.8 °C" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    </GridPane>
+                </VBox>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <VBox spacing="10" style="-fx-padding: 20 0 0 0;">
+            <Separator/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button text="Previous: Green Idle"
+                        style="-fx-base: #ccffcc;" prefWidth="150"/>
+                <Button text="Next: Pre-Launch"
+                        style="-fx-base: #ccffcc;" prefWidth="150"/>
+            </HBox>
+        </VBox>
+    </bottom>
+
+</BorderPane>
