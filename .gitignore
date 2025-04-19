@@ -13,8 +13,11 @@
 /*.exp
 
 //MOJE
-.Software/Ground/build
-.Software/Ground/Drivers
+Software/Ground/build
+//oftware/Ground/Drivers
+//Software/GroundStation_G4/Drivers
+//Software/GroundStation_G4/Middlewares/
+//Software/GroundStation_G4/build
 
 # Ignore the generated Makefile and other build-related files
 CMakeCache.txt
