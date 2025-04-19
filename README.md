@@ -55,7 +55,17 @@ System Ground Station składa się z dwóch głównych komponentów:
 
 Komunikacja między komponentami odbywa się przez port szeregowy UART.
 
+## 🧩 PCB
 
+Poniżej znajdują się zdjęcia schematów oraz projektu PCB:
+
+### Schematy
+![Schemat 1](sch1.png)
+![Schemat 2](sch2.png)
+
+### Płytki PCB
+![PCB 1](pcb1.png)
+![PCB 2](pcb2.png)
 
 ### Diagram komponentów:
 
