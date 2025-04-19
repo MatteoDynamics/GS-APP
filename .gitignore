@@ -12,6 +12,10 @@
 /*.lib
 /*.exp
 
+//MOJE
+.Software/Ground/build
+.Software/Ground/Drivers
+
 # Ignore the generated Makefile and other build-related files
 CMakeCache.txt
 CMakeFiles/
