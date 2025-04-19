@@ -77,6 +77,18 @@ Komunikacja między komponentami odbywa się przez port szeregowy UART.
                                  +------------------+
 ```
 
+
+## 🧩 PCB
+
+Poniżej znajdują się zdjęcia schematów oraz projektu PCB:
+
+### Schematy
+![Schemat 1](sch1.png)
+![Schemat 2](sch2.png)
+
+### Płytki PCB
+![PCB 1](pcb1.png)
+![PCB 2](pcb2.png)
 ## 🛠️ Technologie
 
 ### Aplikacja desktopowa:
@@ -92,10 +104,10 @@ Komunikacja między komponentami odbywa się przez port szeregowy UART.
 
 
 ### Moduł sprzętowy:
-- **Mikrokontroler**: STM32.... 
+- **Mikrokontroler**: STM32. 
 - **Moduł radiowy**: LoRa 868/915 MHz
 - **PCB Design**: Altium Designer
-- **Programowanie**: C/C++
+- **Programowanie**: C
 
 ## 📁 Struktura projektu
 
