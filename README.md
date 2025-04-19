@@ -60,12 +60,13 @@ Komunikacja między komponentami odbywa się przez port szeregowy UART.
 Poniżej znajdują się zdjęcia schematów oraz projektu PCB:
 
 ### Schematy
-![Schemat 1](sch1.png)
-![Schemat 2](sch2.png)
+<img src="sch1.png" width="50%">
+<img src="sch2.png" width="50%">
 
 ### Płytki PCB
-![PCB 1](pcb1.jpg)
-![PCB 2](pcb2.jpg)
+<img src="pcb1.jpg" width="50%">
+<img src="pcb2.jpg" width="50%">
+
 
 ### Diagram komponentów:
 
