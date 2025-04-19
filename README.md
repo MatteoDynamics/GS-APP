@@ -64,8 +64,8 @@ Poniżej znajdują się zdjęcia schematów oraz projektu PCB:
 ![Schemat 2](sch2.png)
 
 ### Płytki PCB
-![PCB 1](pcb1.png)
-![PCB 2](pcb2.png)
+![PCB 1](pcb1.jpg)
+![PCB 2](pcb2.jpg)
 
 ### Diagram komponentów:
 
