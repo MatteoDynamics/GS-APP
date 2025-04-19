@@ -1,3 +1,51 @@
+# Ignore the build directories and output files
+/build/
+/Debug/
+/Release/
+/*.elf
+/*.bin
+/*.hex
+/*.map
+/*.d
+/*.o
+/*.a
+/*.lib
+/*.exp
+
+# Ignore the generated Makefile and other build-related files
+CMakeCache.txt
+CMakeFiles/
+CMakeLists.txt.user
+*.cmake
+
+# Ignore Visual Studio Code workspace settings and configurations
+.vscode/
+
+# Ignore STM32CubeMX files if using CubeMX for configuration
+*.ioc
+
+# Ignore dependencies and external libraries if you’re using external libraries in a vendor directory
+/Drivers/
+/Middlewares/
+/Core/
+*.lib
+*.a
+
+# Ignore temporary files
+*.swp
+*.swo
+*.swn
+*.bak
+*.tmp
+
+# Ignore other IDE-generated files or directories
+*.vs/
+.idea/
+
+# Ignore .git directories within submodules
+.gitmodules
+
+
 # Object files
 *.o
 *.ko
