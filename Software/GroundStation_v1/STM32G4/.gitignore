@@ -1,0 +1,102 @@
+# STM32CubeIDE / STM32CubeMX generated files
+/Debug
+/Release
+*.launch
+*.map
+*.elf
+*.bin
+*.hex
+*.srec
+*.axf
+*.o
+*.d
+*.su
+*.suo
+*.user
+*.ioc.bak
+*.swp
+*.swo
+*.stm32cube
+*.project
+*.cproject
+*.settings/
+
+# Build directories
+build/
+Build/
+*.build/
+*.build_*/
+
+# STM32CubeMX generated files (temporary or backup)
+*.mxproject
+*.extSettings
+*.mxscratch
+*.ioc.user
+*.mxdev
+
+# FreeRTOS generated files (if not needed in version control)
+Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/*.o
+Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/*.d
+
+# VS Code specific files
+.vscode/
+*.code-workspace
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# Compiler and linker output
+*.out
+*.a
+*.lib
+*.dep
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*~
+*.swp
+*.swn
+*.swo
+
+# macOS specific
+.DS_Store
+
+# Windows specific
+Thumbs.db
+desktop.ini
+
+# Logs and debug files
+*.log
+*.log.*
+log/
+logs/
+
+# Other IDE or tool specific files
+*.eww
+*.ewp
+*.ewd
+*.sublime-project
+*.sublime-workspace
+
+# Generated documentation
+Docs/
+Documentation/
+doc/
+docs/
+
+# Flash and debug tools
+*.jlink
+*.stlink
+*.openocd
+*.gdbinit
+
+# Miscellaneous
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.dump
+*.stackdump
