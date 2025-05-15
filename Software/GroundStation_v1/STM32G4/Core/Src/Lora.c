@@ -33,6 +33,7 @@ AT_Command_t at_commands[] = {
     {"+MODE", handle_mode},
     {"+KEY", handle_key},
     {"+RX", handle_rx},
+    AT+TEST
     {NULL, NULL}
 };
 

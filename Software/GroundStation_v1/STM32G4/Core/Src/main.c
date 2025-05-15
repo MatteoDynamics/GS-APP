@@ -29,6 +29,8 @@
 /* USER CODE BEGIN Includes */
 #include "string.h"
 #include "Lora.h"
+#include "stm32g4xx_hal_dma.h"
+#include "semphr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -38,8 +40,12 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define RX_BUFFER_SIZE 64
-#define TX_BUFFER_SIZE 64
+#define RX_BUFFER_SIZE 512
+#define TX_BUFFER_SIZE 512
+#define BUFFER_SIZE 512
+uint8_t rxBuffer[BUFFER_SIZE];
+osSemaphoreId CommSemaphore;
+DMA_HandleTypeDef hdma_usart1_rx;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -71,16 +77,22 @@ void UART_Init(void) {
     // Enable UART interrupt for receiving data
     HAL_UART_Receive_IT(&huart2, (uint8_t *)rx_buffer, 1);
 }
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
-    if (rx_buffer[rx_index] == '\n' || rx_index >= RX_BUFFER_SIZE - 1) {
-        rx_buffer[rx_index] = '\0'; // Null-terminate the string
-      //  process_at_command(rx_buffer, tx_buffer);
-      //  HAL_UART_Transmit(&huart, (uint8_t *)tx_buffer, strlen(tx_buffer), HAL_MAX_DELAY);
-        rx_index = 0; // Reset buffer
-    } else {
-        rx_index++;
-        HAL_UART_Receive_IT(huart, (uint8_t *)&rx_buffer[rx_index], 1);
+void USART1_IRQHandler(void)
+{
+    if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_IDLE) != RESET)
+    {
+        __HAL_UART_CLEAR_IDLEFLAG(&huart1);
+        HAL_UART_DMAStop(&huart1);
+        uint32_t rxCount = BUFFER_SIZE - __HAL_DMA_GET_COUNTER(&hdma_usart1_rx);
+        if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
+        {
+            BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+            xSemaphoreGiveFromISR(CommSemaphore, &xHigherPriorityTaskWoken);
+            portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+        }
+        HAL_UART_Receive_DMA(&huart1, rxBuffer, BUFFER_SIZE);
     }
+    HAL_UART_IRQHandler(&huart1);
 }
 /* USER CODE END 0 */
 
@@ -117,10 +129,24 @@ int main(void)
   MX_I2C1_Init();
   MX_LPUART1_UART_Init();
   MX_USART1_UART_Init();
+  __HAL_RCC_DMA1_CLK_ENABLE();
+    hdma_usart1_rx.Instance = DMA1_Channel5;
+    hdma_usart1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+    hdma_usart1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_usart1_rx.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_usart1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    hdma_usart1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+    hdma_usart1_rx.Init.Mode = DMA_CIRCULAR;
+    hdma_usart1_rx.Init.Priority = DMA_PRIORITY_HIGH;
+    HAL_DMA_Init(&hdma_usart1_rx);
+    __HAL_LINKDMA(&huart1, hdmarx, hdma_usart1_rx);
+    HAL_NVIC_SetPriority(DMA1_Channel5_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(DMA1_Channel5_IRQn);
   MX_USART2_UART_Init();
   UART_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
+  
   /* USER CODE END 2 */
 
   /* Init scheduler */
