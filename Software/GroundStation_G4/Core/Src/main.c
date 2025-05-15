@@ -22,7 +22,7 @@
 #include "i2c.h"
 #include "usart.h"
 #include "usb.h"
-#include "gpio.h"
+#include "gpio.h"s
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */

@@ -1,0 +1,5 @@
+# ninja log v5
+27	157	7689525747250308	CMakeFiles/GroundStation_v1.dir/Startup/startup_stm32g431kbux.s.obj	100f0f9bc8374a48
+7	209	7689525747850182	CMakeFiles/GroundStation_v1.dir/Src/main.c.obj	1f3505ca5b8e4cc0
+20	249	7689525748272821	CMakeFiles/GroundStation_v1.dir/Src/sysmem.c.obj	b7c266f7a789962f
+15	301	7689525748748538	CMakeFiles/GroundStation_v1.dir/Src/syscall.c.obj	57f23fa17f9d6732
