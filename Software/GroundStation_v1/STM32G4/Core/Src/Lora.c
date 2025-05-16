@@ -16,7 +16,20 @@ typedef struct {
     char rx_buffer[RX_BUFFER_SIZE];
     uint16_t rx_index;
 } Lora;
-
+// After enter test mode, user could enter LoRa packet continuous RX mode through RXLRPKTsub- command. Like below:
+// AT+ TEST= RXLRPKT
+// Command sequence to receive LoRa packet:
+// // Set test mode
+// AT+ MODE= TEST
+// / / Query test mode, check RF configuration
+// AT+TEST=?
+// / / Set RF Configuration
+// AT+ TEST= RFCFG,[FREQUENCY],[SF],[BANDWIDTH], [TXPR],[RXPR],[POW],[CRC],[IQ],[ NET]
+// / / Enter RX continuous mode
+// AT+ TEST= RXLRPKT
+// Return: +TEST: LEN:250, RSSI:-106, SNR:10
+// © 2008-2023 Seeed Technology Co., Ltd. All rights reserved. www .seeedstudio.com55 / 58
+// +TEST: RX 404EA99000800A00089F6E770959
 
 Lora lora;
 static uint8_t rx_data;
