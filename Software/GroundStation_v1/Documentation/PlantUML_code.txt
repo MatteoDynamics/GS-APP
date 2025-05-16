@@ -1,0 +1,72 @@
+@startuml
+actor "PC (Host)" as PC
+actor "LoRa Module" as LoRa
+participant "USART1 Hardware" as USART1
+participant "USART2 Hardware" as USART2
+participant "DMA Controller" as DMA
+participant "Interrupt Handler" as ISR
+participant "RxTask" as RxTask
+participant "SendTask" as SendTask
+
+== Initialization ==
+PC -> USART1: Initialize USART1 (115200 baud, IDLE, TX/RX)
+LoRa -> USART2: Initialize USART2 (9600 baud, IDLE, TX/RX)
+USART1 -> DMA: Configure DMA1_Channel5 (RX, Circular, High)
+USART1 -> DMA: Configure DMA1_Channel4 (TX, Normal, Medium)
+USART2 -> DMA: Configure DMA1_Channel6 (RX, Circular, High)
+USART2 -> DMA: Configure DMA1_Channel7 (TX, Normal, Medium)
+USART1 -> ISR: Enable IDLE interrupt (NVIC 5)
+USART2 -> ISR: Enable IDLE interrupt (NVIC 5)
+note over RxTask,SendTask: RTOS creates RxTask (High) and SendTask (Normal)\nRTOS also creates RxQueue and SendQueue
+USART1 -> DMA: Start DMA RX (pcRxBuffer)
+USART2 -> DMA: Start DMA RX (loraRxBuffer)
+
+== Simultaneous Data Reception ==
+PC -> USART1: Send data frame (e.g., 100 bytes)
+LoRa -> USART2: Send data frame (e.g., 100 bytes)
+USART1 -> DMA: Transfer data to pcRxBuffer
+USART2 -> DMA: Transfer data to loraRxBuffer
+note over DMA: DMA buffers data independently for both UARTs
+
+USART1 -> ISR: IDLE interrupt (USART1)
+USART2 -> ISR: IDLE interrupt (USART2)
+note over ISR: Interrupts processed sequentially\n(NVIC priority 5)
+
+ISR -> USART1: Clear IDLE flag
+ISR -> DMA: Stop DMA1_Channel5
+ISR -> USART2: Clear IDLE flag
+ISR -> DMA: Stop DMA1_Channel6
+ISR -> RxTask: Queue RxData (pcRxBuffer) to RxQueue
+ISR -> RxTask: Queue RxData (loraRxBuffer) to RxQueue
+ISR -> DMA: Restart DMA1_Channel5
+ISR -> DMA: Restart DMA1_Channel6
+
+== Data Processing and Transmission ==
+RxTask -> RxTask: Receive RxData from RxQueue
+RxTask -> RxTask: Copy pcRxBuffer to tempBuffer
+RxTask -> RxTask: Prepare TxData for USART2 (LoRa)
+RxTask -> SendTask: Send TxData to SendQueue
+
+RxTask -> RxTask: Receive RxData from RxQueue
+RxTask -> RxTask: Copy loraRxBuffer to tempBuffer
+RxTask -> RxTask: Prepare TxData for USART1 (PC)
+RxTask -> SendTask: Send TxData to SendQueue
+
+SendTask -> SendTask: Receive TxData from SendQueue
+SendTask -> USART2: Transmit DMA (LoRa data)
+USART2 -> DMA: Transfer to LoRa
+DMA -> ISR: DMA1_Channel7 complete
+ISR -> SendTask: Transmission complete
+
+SendTask -> SendTask: Receive TxData from SendQueue
+SendTask -> USART1: Transmit DMA (PC data)
+USART1 -> DMA: Transfer to PC
+DMA -> ISR: DMA1_Channel4 complete
+ISR -> SendTask: Transmission complete
+
+== Next Frames ==
+PC -> USART1: Send next data frame
+LoRa -> USART2: Send next data frame
+... repeat ...
+
+@enduml

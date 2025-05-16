@@ -27,6 +27,10 @@
 /* USER CODE BEGIN Includes */
 #include "Logs.h"
 #include "Lora.h"
+#include "DataFrame.h"
+#include "Queues.h" 
+#include "usart.h"
+#include <string.h>
 #define MAX_CHUNK_SIZE 128 // Size of each chunk (adjust based on memory)
 #define MAX_AT_RESPONSE_SIZE 1024 // Max expected response size (1 KB)
 /* USER CODE END Includes */
@@ -53,6 +57,25 @@ typedef struct {
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
+QueueHandle_t RxQueue;
+QueueHandle_t SendQueue;
+osThreadId_t rxTaskHandle;
+osThreadId_t txTaskHandle;
+
+const osThreadAttr_t rxTask_attributes = {
+  .name = "rxTask",
+  .priority = (osPriority_t) osPriorityNormal,
+  .stack_size = 128 * 4
+};
+
+const osThreadAttr_t txTask_attributes = {
+  .name = "TxTask",
+  .priority = (osPriority_t) osPriorityNormal,
+  .stack_size = 128 * 4
+};
+
+
+
 
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
@@ -71,10 +94,12 @@ const osThreadAttr_t InitTask_attributes = {
   .priority = (osPriority_t) osPriorityNormal,
   .stack_size = 128 * 4
 };
+
+void SendTask(void const *argument);
+void RxTask(void const *argument);
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void *argument);
-void InitTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -102,14 +127,19 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
-  osMessageQueueId_t LoraQueue = osMessageQueueNew(10, 2 ,NULL);
-  osMessageQueueId_t Board2BoardQueue = osMessageQueueNew(10, 2 ,NULL);
+  
+  RxQueue = xQueueCreate(10, sizeof(RxData_t));
+  SendQueue = xQueueCreate(10, sizeof(TxData_t));
+    if (RxQueue == NULL || SendQueue == NULL) {
+        while (1); // Error
+    }
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
-  InitTaskHandle = osThreadNew(InitTask, NULL, &defaultTask_attributes);
+  rxTaskHandle = osThreadNew(RxTask, NULL, &rxTask_attributes);
+  txTaskHandle = osThreadNew(SendTask, NULL, &txTask_attributes);  
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
 
@@ -164,6 +194,36 @@ void StartDefaultTask(void *argument)
     LOGE("ERROR TASK APP_INIT NOT TERMINATED ");
   }
   
+}
+
+void RxTask(void const *argument) {
+    RxData_t rxData;
+    TxData_t txData;
+    uint8_t tempBuffer[BUFFER_SIZE];
+
+    while (1) {
+        xQueueReceive(RxQueue, &rxData, portMAX_DELAY);
+        if (rxData.rxCount <= BUFFER_SIZE) {
+            memcpy(tempBuffer, rxData.buffer, rxData.rxCount);
+            if (rxData.rxCount <= MAX_TX_SIZE) {
+                txData.huart = (rxData.huart == &huart1) ? &huart2 : &huart1;
+                memcpy(txData.data, tempBuffer, rxData.rxCount);
+                txData.length = rxData.rxCount;
+                xQueueSend(SendQueue, &txData, portMAX_DELAY);
+            }
+        }
+    }
+}
+
+void SendTask(void const *argument) {
+    TxData_t txData;
+    while (1) {
+        xQueueReceive(SendQueue, &txData, portMAX_DELAY);
+        HAL_UART_Transmit_DMA(txData.huart, txData.data, txData.length);
+        while (HAL_UART_GetState(txData.huart) == HAL_UART_STATE_BUSY_TX) {
+            taskYIELD();
+        }
+    }
 }
 /* USER CODE END Application */
 

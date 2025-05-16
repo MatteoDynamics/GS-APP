@@ -1,7 +1,10 @@
 #include "../Inc/Lora.h"
 #include "string.h"
 #include "../Inc/usart.h"
-
+#include "FreeRTOS.h"
+#include "task.h"
+#include "../Inc/main.h"
+#include "cmsis_os.h"
 #define RX_BUFFER_SIZE 256
 #define TX_BUFFER_SIZE 256
 #define RESPONSE_TIMEOUT_MS 100

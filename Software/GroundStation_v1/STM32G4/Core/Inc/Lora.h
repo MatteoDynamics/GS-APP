@@ -13,6 +13,7 @@
 #define SIZE_OF_TX_QUEUE 10
 #define SIZE_OF_RX_QUEUE 10
 typedef struct Lora {
+    uint8_t dupa;
 } Lora;
 
 typedef struct {
