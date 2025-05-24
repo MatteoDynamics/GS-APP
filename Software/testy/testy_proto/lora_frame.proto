@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+message LoRaFrame {
+  uint32 obc_state = 1;
+  uint32 dc_time = 2;
+  uint32 flight_time = 3;
+  float mcb_battery = 4;
+  float gps_lat = 5;
+  float gps_long = 6;
+  float gps_sat = 7;
+  float mcb_altitude = 8;
+  float mcb_velocity = 9;
+  int32 mcb_temperature = 10;
+  float euler_fi = 11;
+  float euler_psi = 12;
+  float euler_theta = 13;
+  uint32 recov_pressure_1 = 14;
+  uint32 recov_pressure_2 = 15;
+  fixed32 recov_byte_data = 16;
+  float pitot_battery = 17;
+  int32 pitot_altitude = 18;
+  int32 pitot_velocity = 19;
+  int32 pitot_temperature = 20;
+  float mval_battery = 21;
+  fixed32 mval_byte_data = 22;
+  float vent_battery = 23;
+  float tank_pressure = 24;
+  fixed32 vent_byte_data = 25;
+  float tanwa_battery = 26;
+  fixed32 tanwa_byte_data = 27;
+  uint32 tanwa_state = 28;
+  float rocket_weight = 29;
+  float tank_weight = 30;
+  float temperature1 = 31;
+  float temperature2 = 32;
+  float pressure = 33;
+  float payload_battery = 34;
+  fixed32 esp_now_byte_data = 35;
+  fixed32 errors = 36;
+}
+
+message LoRaSettings {
+  uint32 mode = 1;
+  float threshold = 2;
+  int32 max_altitude = 3;
+  // Add other settings fields as needed
+}
