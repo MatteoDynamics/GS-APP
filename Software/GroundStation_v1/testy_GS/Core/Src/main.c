@@ -8,6 +8,12 @@
 #define LORA_FRAME_ID 0x01
 #define LORA_SETTINGS_ID 0x02
 
+typedef struct {
+    UART_HandleTypeDef *huart;
+    uint8_t *buffer;
+    uint32_t rxCount;
+} RxData_t;
+
 // Task function prototypes
 void UART_Task(void const *argument);
 void Debug_Task(void const *argument);
@@ -25,7 +31,7 @@ DMA_HandleTypeDef hdma_usart1_tx;
 uint8_t loraFrameBuffer[LORA_FRAME_SIZE];
 uint8_t loraSettingsBuffer[LORA_SETTINGS_SIZE];
 uint16_t rxIndex = 0;
-uint8_t currentMessageType = 0; // 0: undetermined, 1: LoRaFrame, 2: LoRaSettings
+uint8_t currentMessageType = 0x01; // 0: undetermined, 1: LoRaFrame, 2: LoRaSettings
 osSemaphoreId uartSemaphore;
 osSemaphoreId txSemaphore;
 
