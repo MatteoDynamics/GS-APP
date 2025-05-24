@@ -32,14 +32,25 @@ add_executable(${CMAKE_PROJECT_NAME})
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
-# Add cJSON source file
+# Add nanopb source files
+set(NANOPB_DIR ${CMAKE_SOURCE_DIR}/lib/nanopb)
+set(NANOPB_SOURCES
+    ${NANOPB_DIR}/pb_common.c
+    ${NANOPB_DIR}/pb_decode.c
+    ${NANOPB_DIR}/pb_encode.c
+)
+
+# Add project source files
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    Core/Src/cJSON.c  # Add cJSON source
+    Core/Src/main.c
+    Core/Src/lora.pb.c
+    ${NANOPB_SOURCES}
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    Core/Inc  # Includes cJSON.h
+    Core/Inc
+    ${NANOPB_DIR}
 )
 
 # Link directories setup
@@ -57,16 +68,3 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
     # Add user defined libraries if needed
 )
-# Add lwjson sources
-add_library(lwjson STATIC
-    lwjson/lwjson.c
-)
-
-# Include path for lwjson
-target_include_directories(lwjson PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/lwjson
-)
-
-
-# Link it with your main target
-target_link_libraries(${PROJECT_NAME} lwjson)

@@ -1,40 +1,83 @@
 #include "main.h"
 #include "cmsis_os.h"
-#include "lwjson.h"
 #include <string.h>
 #include <stdio.h>
 
-#define RX_BUFFER_SIZE 256
+#define LORA_FRAME_SIZE 172
+#define LORA_SETTINGS_SIZE 11
+#define LORA_FRAME_ID 0x01
+#define LORA_SETTINGS_ID 0x02
+
+// Task function prototypes
+void UART_Task(void const *argument);
+void Debug_Task(void const *argument);
+
+// Semaphore and task definitions
+osSemaphoreDef(uartSemaphore);
+osSemaphoreDef(txSemaphore);
+osThreadDef(UART_Task, UART_Task, osPriorityNormal, 0, 128);
+osThreadDef(Debug_Task, Debug_Task, osPriorityLow, 0, 128);
 
 UART_HandleTypeDef huart1;
+DMA_HandleTypeDef hdma_usart1_rx;
+DMA_HandleTypeDef hdma_usart1_tx;
 
-uint8_t rxByte;
-char rxBuffer[RX_BUFFER_SIZE];
+uint8_t loraFrameBuffer[LORA_FRAME_SIZE];
+uint8_t loraSettingsBuffer[LORA_SETTINGS_SIZE];
 uint16_t rxIndex = 0;
-
-lwjson_token_t tokens[64];  // Token buffer
-lwjson_t lj;
+uint8_t currentMessageType = 0; // 0: undetermined, 1: LoRaFrame, 2: LoRaSettings
+osSemaphoreId uartSemaphore;
+osSemaphoreId txSemaphore;
 
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART1_UART_Init(void);
+static void MX_DMA_Init(void);
 
 int main(void)
 {
     HAL_Init();
     SystemClock_Config();
     MX_GPIO_Init();
+    MX_DMA_Init();
     MX_USART1_UART_Init();
 
-    // Start receiving first byte
-    HAL_UART_Receive_IT(&huart1, &rxByte, 1);
+    // Create semaphores
+    uartSemaphore = osSemaphoreCreate(osSemaphore(uartSemaphore), 1);
+    if (uartSemaphore == NULL)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
+    }
+    txSemaphore = osSemaphoreCreate(osSemaphore(txSemaphore), 1);
+    if (txSemaphore == NULL)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
+    }
 
-    // Start scheduler if using FreeRTOS
+    // Create tasks
+    osThreadCreate(osThread(UART_Task), NULL);
+    osThreadCreate(osThread(Debug_Task), NULL);
+
+    // Toggle debug pin to confirm initialization
+    HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_5);
+
+    // Start DMA reception (circular mode)
+    if (HAL_UART_Receive_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE) != HAL_OK)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
+    }
+
+    // Toggle debug pin to confirm receive init success
+    HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_3);
+
+    // Start scheduler
     osKernelStart();
 
     while (1)
     {
-        // Main loop - unused if FreeRTOS is running
     }
 }
 
@@ -42,65 +85,183 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART1)
     {
-      
-        if (rxIndex < RX_BUFFER_SIZE - 1)
+        // DMA complete for LoRaFrame (circular mode handles restart)
+        if (currentMessageType == 0 || currentMessageType == LORA_FRAME_ID)
         {
-            rxBuffer[rxIndex++] = rxByte;
-
-            if (rxByte == '}')  // End of JSON message detected
+            if (loraFrameBuffer[0] == LORA_FRAME_ID && rxIndex == 0)
             {
-                rxBuffer[rxIndex] = '\0';  // Null terminate after last char
-
-                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_1);  // Toggle LED once on message complete
-
-                // Initialize lwjson parser
-                lwjson_init(&lj, tokens, LWJSON_ARRAYSIZE(tokens));
-
-                if (lwjson_parse(&lj, rxBuffer) == lwjsonOK)
-                {
-                    const lwjson_token_t* token = lwjson_find(&lj, "SWITCH1");
-                    if (token != NULL)
-                    {
-                        char response[64];
-                        if (token->type == LWJSON_TYPE_TRUE)
-                            snprintf(response, sizeof(response), "SWITCH1 = true\n");
-                        else if (token->type == LWJSON_TYPE_FALSE)
-                            snprintf(response, sizeof(response), "SWITCH1 = false\n");
-                        else
-                            snprintf(response, sizeof(response), "SWITCH1 = invalid\n");
-
-                        HAL_UART_Transmit(&huart1, (uint8_t *)response, strlen(response), HAL_MAX_DELAY);
-                    }
-                    else
-                    {
-                        const char* msg = "SWITCH1 not found\n";
-                        HAL_UART_Transmit(&huart1, (uint8_t *)msg, strlen(msg), HAL_MAX_DELAY);
-                    }
-                }
-                else
-                {
-                    const char* msg = "JSON parse error\n";
-                    HAL_UART_Transmit(&huart1, (uint8_t *)msg, strlen(msg), HAL_MAX_DELAY);
-                }
-
-                rxIndex = 0;  // Reset buffer for next message
+                currentMessageType = LORA_FRAME_ID;
+                rxIndex = LORA_FRAME_SIZE; // Full frame received
+                osSemaphoreRelease(uartSemaphore);
+            }
+            else
+            {
+                // Invalid frame ID, reset and continue
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                rxIndex = 0;
+                currentMessageType = 0;
             }
         }
-        else
-        {
-            // Buffer overflow
-            rxIndex = 0;
-        }
-
-        // Restart UART receive interrupt for next byte
-        HAL_UART_Receive_IT(&huart1, &rxByte, 1);
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_2);
     }
 }
 
+void HAL_UART_RxHalfCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART1)
+    {
+        // Check for LoRaSettings in the first half of the buffer
+        if (currentMessageType == 0 && loraFrameBuffer[0] == LORA_SETTINGS_ID)
+        {
+            currentMessageType = LORA_SETTINGS_ID;
+            memcpy(loraSettingsBuffer, loraFrameBuffer, LORA_SETTINGS_SIZE);
+            rxIndex = LORA_SETTINGS_SIZE;
+            osSemaphoreRelease(uartSemaphore);
+            // Restart DMA for next message
+            HAL_UART_DMAStop(&huart1);
+            HAL_UART_Receive_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE);
+        }
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_2);
+    }
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART1)
+    {
+        osSemaphoreRelease(txSemaphore);
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART1)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        rxIndex = 0;
+        currentMessageType = 0;
+        // Restart DMA reception on error
+        HAL_UART_DMAStop(&huart1);
+        HAL_UART_Receive_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE);
+    }
+}
 
 void USART1_IRQHandler(void)
 {
+    if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_IDLE) != RESET)
+    {
+        __HAL_UART_CLEAR_IDLEFLAG(&huart1);
+        // Handle idle line detection
+        uint32_t dma_remaining = __HAL_DMA_GET_COUNTER(&hdma_usart1_rx);
+        uint32_t bytes_received = LORA_FRAME_SIZE - dma_remaining;
+
+        if (bytes_received >= 1)
+        {
+            if (loraFrameBuffer[0] == LORA_FRAME_ID && bytes_received >= LORA_FRAME_SIZE)
+            {
+                currentMessageType = LORA_FRAME_ID;
+                rxIndex = LORA_FRAME_SIZE;
+                osSemaphoreRelease(uartSemaphore);
+            }
+            else if (loraFrameBuffer[0] == LORA_SETTINGS_ID && bytes_received >= LORA_SETTINGS_SIZE)
+            {
+                currentMessageType = LORA_SETTINGS_ID;
+                memcpy(loraSettingsBuffer, loraFrameBuffer, LORA_SETTINGS_SIZE);
+                rxIndex = LORA_SETTINGS_SIZE;
+                osSemaphoreRelease(uartSemaphore);
+                // Restart DMA for next message
+                HAL_UART_DMAStop(&huart1);
+                HAL_UART_Receive_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE);
+            }
+            else
+            {
+                // Invalid or incomplete message
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                rxIndex = 0;
+                currentMessageType = 0;
+                HAL_UART_DMAStop(&huart1);
+                HAL_UART_Receive_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE);
+            }
+            HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_3);
+        }
+    }
     HAL_UART_IRQHandler(&huart1);
+}
+
+void DMA2_Stream2_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&hdma_usart1_rx);
+}
+
+void DMA2_Stream7_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&hdma_usart1_tx);
+}
+
+void UART_Task(void const *argument)
+{
+    (void)argument;
+    for (;;)
+    {
+        if (osSemaphoreWait(uartSemaphore, osWaitForever) == osOK)
+        {
+            // Process received message
+            if (currentMessageType == LORA_FRAME_ID && rxIndex == LORA_FRAME_SIZE)
+            {
+                // Single toggle for LoRaFrame
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_1);
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                
+                // Transmit LoRaFrame via DMA
+                if (HAL_UART_Transmit_DMA(&huart1, loraFrameBuffer, LORA_FRAME_SIZE) == HAL_OK)
+                {
+                    osSemaphoreWait(txSemaphore, osWaitForever);
+                }
+                else
+                {
+                    HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                }
+            }
+            else if (currentMessageType == LORA_SETTINGS_ID && rxIndex == LORA_SETTINGS_SIZE)
+            {
+                // Double toggle for LoRaSettings
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_1);
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                
+                // Transmit LoRaSettings via DMA
+                if (HAL_UART_Transmit_DMA(&huart1, loraSettingsBuffer, LORA_SETTINGS_SIZE) == HAL_OK)
+                {
+                    osSemaphoreWait(txSemaphore, osWaitForever);
+                }
+                else
+                {
+                    HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                }
+            }
+            else
+            {
+                // Triple toggle for invalid or incomplete message
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+                HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+            }
+
+            // Reset for next message
+            rxIndex = 0;
+            currentMessageType = 0;
+        }
+    }
+}
+
+void Debug_Task(void const *argument)
+{
+    (void)argument;
+    for (;;)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_1);
+        osDelay(100);
+    }
 }
 
 void SystemClock_Config(void)
@@ -120,7 +281,10 @@ void SystemClock_Config(void)
     RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
     RCC_OscInitStruct.PLL.PLLQ = 9;
 
-    HAL_RCC_OscConfig(&RCC_OscInitStruct);
+    if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+    {
+        while (1);
+    }
 
     RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK
                                 | RCC_CLOCKTYPE_SYSCLK
@@ -131,7 +295,10 @@ void SystemClock_Config(void)
     RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
     RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
 
-    HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_7);
+    if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_7) != HAL_OK)
+    {
+        while (1);
+    }
 }
 
 static void MX_GPIO_Init(void)
@@ -144,6 +311,58 @@ static void MX_GPIO_Init(void)
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(GPIOI, &GPIO_InitStruct);
+
+    GPIO_InitStruct.Pin = GPIO_PIN_2 | GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5;
+    HAL_GPIO_Init(GPIOI, &GPIO_InitStruct);
+}
+
+static void MX_DMA_Init(void)
+{
+    __HAL_RCC_DMA2_CLK_ENABLE();
+
+    // DMA for UART RX
+    hdma_usart1_rx.Instance = DMA2_Stream2;
+    hdma_usart1_rx.Init.Channel = DMA_CHANNEL_4;
+    hdma_usart1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+    hdma_usart1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_usart1_rx.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_usart1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    hdma_usart1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+    hdma_usart1_rx.Init.Mode = DMA_CIRCULAR;
+    hdma_usart1_rx.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_usart1_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+    if (HAL_DMA_Init(&hdma_usart1_rx) != HAL_OK)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
+    }
+
+    __HAL_LINKDMA(&huart1, hdmarx, hdma_usart1_rx);
+
+    // DMA for UART TX
+    hdma_usart1_tx.Instance = DMA2_Stream7;
+    hdma_usart1_tx.Init.Channel = DMA_CHANNEL_4;
+    hdma_usart1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+    hdma_usart1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_usart1_tx.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_usart1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    hdma_usart1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+    hdma_usart1_tx.Init.Mode = DMA_NORMAL;
+    hdma_usart1_tx.Init.Priority = DMA_PRIORITY_HIGH;
+    hdma_usart1_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+    if (HAL_DMA_Init(&hdma_usart1_tx) != HAL_OK)
+    {
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
+    }
+
+    __HAL_LINKDMA(&huart1, hdmatx, hdma_usart1_tx);
+
+    // Enable DMA interrupts
+    HAL_NVIC_SetPriority(DMA2_Stream2_IRQn, 7, 0);
+    HAL_NVIC_EnableIRQ(DMA2_Stream2_IRQn);
+    HAL_NVIC_SetPriority(DMA2_Stream7_IRQn, 7, 0);
+    HAL_NVIC_EnableIRQ(DMA2_Stream7_IRQn);
 }
 
 static void MX_USART1_UART_Init(void)
@@ -154,7 +373,6 @@ static void MX_USART1_UART_Init(void)
 
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-    // TX: PA9
     GPIO_InitStruct.Pin = GPIO_PIN_9;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
@@ -162,7 +380,6 @@ static void MX_USART1_UART_Init(void)
     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    // RX: PB7
     GPIO_InitStruct.Pin = GPIO_PIN_7;
     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
@@ -180,9 +397,12 @@ static void MX_USART1_UART_Init(void)
 
     if (HAL_UART_Init(&huart1) != HAL_OK)
     {
-        while (1); // Init error
+        HAL_GPIO_TogglePin(GPIOI, GPIO_PIN_4);
+        while (1);
     }
 
-    HAL_NVIC_SetPriority(USART1_IRQn, 5, 0);
+    __HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
+
+    HAL_NVIC_SetPriority(USART1_IRQn, 8, 0);
     HAL_NVIC_EnableIRQ(USART1_IRQn);
 }
