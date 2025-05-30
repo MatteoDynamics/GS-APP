@@ -32,11 +32,16 @@
 #include "Lora.h"
 #include "stm32g4xx_hal_dma.h"
 #include "DataFrame.h"
+#include "stdbool.h"
+#include "Queues.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
+char* read_json_file() {
+    // In practice, read from SD card or flash
+    return "{\"switch1_status\": true, \"switch2_status\": false}";
+}
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -61,7 +66,7 @@ uint8_t txBuffer[MAX_TX_SIZE];
 UART_HandleTypeDef huart; // UART handle
 char rx_buffer[RX_BUFFER_SIZE];
 char tx_buffer[TX_BUFFER_SIZE];
-uint8_t rx_index = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

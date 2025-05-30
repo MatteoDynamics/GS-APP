@@ -1,0 +1,22 @@
+{
+  "switch1_status": false,
+  "switch2_status": false,
+  "switch3_status": false,
+  "switch4_status": false,
+  "switch5_status": false,
+  "switch6_status": false,
+  "switch7_status": false,
+  "switch8_status": false,
+  "switch9_status": false,
+  "switch10_status": false,
+  "led1_status": false,
+  "led2_status": false,
+  "led3_status": false,
+  "led4_status": false,
+  "led5_status": false,
+  "led6_status": false,
+  "led7_status": false,
+  "led8_status": false,
+  "led9_status": false,
+  "led10_status": false
+}

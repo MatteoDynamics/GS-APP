@@ -31,6 +31,9 @@
 #include "Queues.h" 
 #include "usart.h"
 #include <string.h>
+#include "i2c.h"
+#include "semphr.h"
+#include "i2c_slave.h"
 #define MAX_CHUNK_SIZE 128 // Size of each chunk (adjust based on memory)
 #define MAX_AT_RESPONSE_SIZE 1024 // Max expected response size (1 KB)
 /* USER CODE END Includes */
@@ -48,6 +51,7 @@ typedef struct {
 /* USER CODE BEGIN PD */
 //#define TAG 111
 #define QUEUE_SIZE 10
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -61,17 +65,21 @@ QueueHandle_t RxQueue;
 QueueHandle_t SendQueue;
 osThreadId_t rxTaskHandle;
 osThreadId_t txTaskHandle;
+static uint8_t i2c_rx_buffer[I2C_BUFFER_SIZE];
+static uint8_t i2c_tx_buffer[I2C_BUFFER_SIZE];
+
+
 
 const osThreadAttr_t rxTask_attributes = {
   .name = "rxTask",
-  .priority = (osPriority_t) osPriorityNormal,
-  .stack_size = 128 * 4
+  .priority = (osPriority_t) osPriorityHigh,
+  .stack_size = 128 * 10
 };
 
 const osThreadAttr_t txTask_attributes = {
   .name = "TxTask",
-  .priority = (osPriority_t) osPriorityNormal,
-  .stack_size = 128 * 4
+  .priority = (osPriority_t) osPriorityHigh,
+  .stack_size = 128 * 10
 };
 
 
@@ -138,8 +146,7 @@ void MX_FREERTOS_Init(void) {
   /* Create the thread(s) */
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
-  rxTaskHandle = osThreadNew(RxTask, NULL, &rxTask_attributes);
-  txTaskHandle = osThreadNew(SendTask, NULL, &txTask_attributes);  
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
 
@@ -181,7 +188,7 @@ void StartDefaultTask(void *argument)
   //LoraInit(&lora);
 
 
-
+  Start_I2C_Slave_Task();
   status  = osThreadTerminate(InitTaskHandle);
   osDelay(1);
   }
@@ -206,7 +213,7 @@ void RxTask(void const *argument) {
         if (rxData.rxCount <= BUFFER_SIZE) {
             memcpy(tempBuffer, rxData.buffer, rxData.rxCount);
             if (rxData.rxCount <= MAX_TX_SIZE) {
-                txData.huart = (rxData.huart == &huart1) ? &huart2 : &huart1;
+                txData.huart = (rxData.huart == &huart2) ? &huart1 : &huart2;
                 memcpy(txData.data, tempBuffer, rxData.rxCount);
                 txData.length = rxData.rxCount;
                 xQueueSend(SendQueue, &txData, portMAX_DELAY);
@@ -225,5 +232,9 @@ void SendTask(void const *argument) {
         }
     }
 }
-/* USER CODE END Application */
+
+
+
+
+
 

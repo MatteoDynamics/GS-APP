@@ -31,6 +31,7 @@
 #include "semphr.h"
 #include "Queues.h"
 #include "stm32g4xx_hal_dma.h"
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -66,6 +67,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
+extern I2C_HandleTypeDef hi2c1;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart1_tx;
 extern DMA_HandleTypeDef hdma_usart2_rx;
@@ -247,31 +249,63 @@ void TIM3_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles I2C1 event interrupt / I2C1 wake-up interrupt through EXTI line 23.
+  */
+void I2C1_EV_IRQHandler(void)
+{
+  /* USER CODE BEGIN I2C1_EV_IRQn 0 */
+
+  /* USER CODE END I2C1_EV_IRQn 0 */
+  HAL_I2C_EV_IRQHandler(&hi2c1);
+  /* USER CODE BEGIN I2C1_EV_IRQn 1 */
+
+  /* USER CODE END I2C1_EV_IRQn 1 */
+}
+
+/**
+  * @brief This function handles I2C1 error interrupt.
+  */
+void I2C1_ER_IRQHandler(void)
+{
+  /* USER CODE BEGIN I2C1_ER_IRQn 0 */
+
+  /* USER CODE END I2C1_ER_IRQn 0 */
+  HAL_I2C_ER_IRQHandler(&hi2c1);
+  /* USER CODE BEGIN I2C1_ER_IRQn 1 */
+
+  /* USER CODE END I2C1_ER_IRQn 1 */
+}
+
+/**
   * @brief This function handles USART1 global interrupt / USART1 wake-up interrupt through EXTI line 25.
   */
-void USART1_IRQHandler(void)
-{
-  /* USER CODE BEGIN USART1_IRQn 0 */
-  if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_IDLE)) {
+void USART1_IRQHandler(void) {
+    if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_IDLE)) {
         __HAL_UART_CLEAR_IDLEFLAG(&huart1);
         HAL_UART_DMAStop(&huart1);
+
         uint32_t rxCount = BUFFER_SIZE - __HAL_DMA_GET_COUNTER(huart1.hdmarx);
-        RxData_t rxData = { .huart = &huart1, .buffer = pcRxBuffer, .rxCount = rxCount };
+        if (rxCount > 256) rxCount = 256;  // safety check
+
+        RxData_t rxData;
+        rxData.huart = &huart1;
+        rxData.rxCount = rxCount;
+        memcpy(rxData.buffer, pcRxBuffer, rxCount);  // 👈 this is your request
+
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
         xQueueSendFromISR(RxQueue, &rxData, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+
         HAL_UART_Receive_DMA(&huart1, pcRxBuffer, BUFFER_SIZE);
     }
+
     if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_ORE)) {
         __HAL_UART_CLEAR_OREFLAG(&huart1);
     }
-  //  HAL_UART_IRQHandler(&huart1);
-  /* USER CODE END USART1_IRQn 0 */
-  HAL_UART_IRQHandler(&huart1);
-  /* USER CODE BEGIN USART1_IRQn 1 */
 
-  /* USER CODE END USART1_IRQn 1 */
+    HAL_UART_IRQHandler(&huart1);
 }
+
 
 /**
   * @brief This function handles USART2 global interrupt / USART2 wake-up interrupt through EXTI line 26.
