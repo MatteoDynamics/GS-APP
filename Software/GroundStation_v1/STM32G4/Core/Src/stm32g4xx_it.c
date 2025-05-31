@@ -290,13 +290,13 @@ void USART1_IRQHandler(void) {
         RxData_t rxData;
         rxData.huart = &huart1;
         rxData.rxCount = rxCount;
-        memcpy(rxData.buffer, pcRxBuffer, rxCount);  // 👈 this is your request
+        memcpy(rxData.buffer, loraRxBuffer, rxCount);  // Changed to loraRxBuffer
 
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
         xQueueSendFromISR(RxQueue, &rxData, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 
-        HAL_UART_Receive_DMA(&huart1, pcRxBuffer, BUFFER_SIZE);
+        HAL_UART_Receive_DMA(&huart1, loraRxBuffer, BUFFER_SIZE);  // Changed to loraRxBuffer
     }
 
     if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_ORE)) {
@@ -317,23 +317,21 @@ void USART2_IRQHandler(void)
         __HAL_UART_CLEAR_IDLEFLAG(&huart2);
         HAL_UART_DMAStop(&huart2);
         uint32_t rxCount = BUFFER_SIZE - __HAL_DMA_GET_COUNTER(huart2.hdmarx);
-        RxData_t rxData = { .huart = &huart2, .buffer = loraRxBuffer, .rxCount = rxCount };
+        RxData_t rxData = { .huart = &huart2, .buffer = pcRxBuffer, .rxCount = rxCount }; // Changed to pcRxBuffer
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
         xQueueSendFromISR(RxQueue, &rxData, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
-        HAL_UART_Receive_DMA(&huart2, loraRxBuffer, BUFFER_SIZE);
+        HAL_UART_Receive_DMA(&huart2, pcRxBuffer, BUFFER_SIZE); // Changed to pcRxBuffer
     }
     if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE)) {
         __HAL_UART_CLEAR_OREFLAG(&huart2);
     }
-  //  HAL_UART_IRQHandler(&huart2);
   /* USER CODE END USART2_IRQn 0 */
   HAL_UART_IRQHandler(&huart2);
+  }
   /* USER CODE BEGIN USART2_IRQn 1 */
-
-  /* USER CODE END USART2_IRQn 1 */
-}
-
+  /*
+  
 /* USER CODE BEGIN 1 */
 
 /* USER CODE END 1 */
