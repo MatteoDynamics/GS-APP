@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+
+<VBox spacing="20" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.pwr.groundstation.controller.ValveControlController">
+
+    <HBox alignment="CENTER_LEFT" spacing="20">
+        <Label style="-fx-font-size: 20; -fx-font-weight: bold;" text="Valve Control Panel" />
+        <Label text="Current State:" />
+        <Label fx:id="currentStateLabel" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: gray;" text="ON HOLD" />
+        <Button text="Reset All Valves" />
+      <HBox alignment="BOTTOM_CENTER" maxHeight="-Infinity" prefHeight="50.0" prefWidth="68.0" spacing="2">
+         <children>
+            <Rectangle fx:id="bar1" fill="white" height="5" stroke="black" width="5" />
+            <Rectangle fx:id="bar2" fill="white" height="10" stroke="black" width="5" />
+            <Rectangle fx:id="bar3" fill="white" height="15" stroke="black" width="5" />
+            <Rectangle fx:id="bar4" fill="white" height="20" stroke="black" width="5" />
+            <Rectangle fx:id="bar5" fill="white" height="25" stroke="black" width="5" />
+            <Rectangle fx:id="bar6" fill="white" height="30" stroke="black" width="5" />
+            <Rectangle fx:id="bar7" fill="white" height="35" stroke="black" width="5" />
+            <Rectangle fx:id="bar8" fill="white" height="40" stroke="black" width="5" />
+            <Rectangle fx:id="bar9" fill="white" height="45" stroke="black" width="5" />
+            <Rectangle fx:id="bar10" fill="white" height="50" stroke="black" width="5" />
+         </children>
+      </HBox>
+    </HBox>
+
+    <Separator />
+
+    <GridPane hgap="30" vgap="30">
+        <!-- Vent Valve Top -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label style="-fx-font-weight: bold;" text="Vent Valve Top" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="vvTopStatusLabel" style="-fx-text-fill: red;" text="CLOSED" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                    <Button fx:id="vvTopOpenButton" style="-fx-base: #ccffcc;" text="Open" />
+                    <Button fx:id="vvTopCloseButton" style="-fx-base: #ffcccc;" text="Close" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- Vent Valve Top Heating -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label style="-fx-font-weight: bold;" text="Vent Valve Top Heating" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="vvTopHeatingStatusLabel" style="-fx-text-fill: red;" text="OFF" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Temperature:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="vvTopTempLabel" text="22.0 °C" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                    <Button fx:id="vvTopHeatingOnButton" style="-fx-base: #ccffcc;" text="On" />
+                    <Button fx:id="vvTopHeatingOffButton" style="-fx-base: #ffcccc;" text="Off" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- Vent Valve Bottom -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label style="-fx-font-weight: bold;" text="Vent Valve Bottom" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="vvBottomStatusLabel" style="-fx-text-fill: red;" text="CLOSED" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                    <Button fx:id="vvBottomOpenButton" style="-fx-base: #ccffcc;" text="Open" />
+                    <Button fx:id="vvBottomCloseButton" style="-fx-base: #ffcccc;" text="Close" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- Vent Valve Bottom Heating -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label style="-fx-font-weight: bold;" text="Vent Valve Bottom Heating" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="vvBottomHeatingStatusLabel" style="-fx-text-fill: red;" text="OFF" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Temperature:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="vvBottomTempLabel" text="22.0 °C" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                    <Button fx:id="vvBottomHeatingOnButton" style="-fx-base: #ccffcc;" text="On" />
+                    <Button fx:id="vvBottomHeatingOffButton" style="-fx-base: #ffcccc;" text="Off" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- N2O Fill Valve -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="2" GridPane.rowIndex="0">
+            <Label style="-fx-font-weight: bold;" text="N2O Fill Valve" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="n2oFillValveStatusLabel" style="-fx-text-fill: red;" text="CLOSED" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Temperature:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="n2oTempLabel" text="15.0 °C" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <Label text="Pressure:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <Label fx:id="n2oPressureLabel" text="25.0 bar" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="3">
+                    <Button fx:id="n2oFillValveOpenButton" style="-fx-base: #ccffcc;" text="Open" />
+                    <Button fx:id="n2oFillValveCloseButton" style="-fx-base: #ffcccc;" text="Close" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- N2 Fill Valve -->
+        <VBox spacing="10" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="2" GridPane.rowIndex="1">
+            <Label style="-fx-font-weight: bold;" text="N2 Fill Valve" />
+
+            <GridPane hgap="10" vgap="10">
+                <Label text="Current:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="n2FillValveStatusLabel" style="-fx-text-fill: red;" text="CLOSED" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Temperature:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="n2TempLabel" text="22.0 °C" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <Label text="Pressure:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <Label fx:id="n2PressureLabel" text="150.0 bar" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                <HBox spacing="10" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="3">
+                    <Button fx:id="n2FillValveOpenButton" style="-fx-base: #ccffcc;" text="Open" />
+                    <Button fx:id="n2FillValveCloseButton" style="-fx-base: #ffcccc;" text="Close" />
+                </HBox>
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+        </VBox>
+      <columnConstraints>
+         <ColumnConstraints />
+         <ColumnConstraints />
+         <ColumnConstraints />
+      </columnConstraints>
+      <rowConstraints>
+         <RowConstraints />
+         <RowConstraints />
+      </rowConstraints>
+    </GridPane>
+
+    <Separator />
+
+    <HBox spacing="20">
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <Label style="-fx-font-weight: bold;" text="Filling Parameters" />
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Target N2O Pressure:" />
+                <TextField fx:id="targetN2OPressureField" prefWidth="100" text="30.0" />
+                <Label text="bar" />
+                <Button text="Set" />
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Target N2 Pressure:" />
+                <TextField fx:id="targetN2PressureField" prefWidth="100" text="150.0" />
+                <Label text="bar" />
+                <Button text="Set" />
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Valve Open Time:" />
+                <TextField fx:id="valveOpenTimeField" prefWidth="100" text="5.0" />
+                <Label text="seconds" />
+                <Button text="Apply" />
+            </HBox>
+        </VBox>
+
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <Label style="-fx-font-weight: bold;" text="Quick Actions" />
+
+            <HBox spacing="10">
+                <Button style="-fx-base: #ffcccc;" text="N2O Vent Sequence" />
+                <Button style="-fx-base: #ffcccc;" text="N2 Vent Sequence" />
+            </HBox>
+
+            <HBox spacing="10">
+                <Button style="-fx-base: #ccccff;" text="Activate Heating" />
+                <Button style="-fx-base: #ccccff;" text="Deactivate Heating" />
+            </HBox>
+
+            <HBox spacing="10">
+                <Button style="-fx-base: red; -fx-text-fill: white;" text="Emergency Vent All" />
+            </HBox>
+        </VBox>
+    </HBox>
+
+</VBox>
