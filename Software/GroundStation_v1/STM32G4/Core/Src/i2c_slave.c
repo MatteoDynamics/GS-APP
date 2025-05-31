@@ -2,7 +2,7 @@
 
 static SemaphoreHandle_t i2c_data_ready_semaphore = NULL;
 
-
+UtilityData_t UtilityData;
 void I2C_Slave_Task(void *pvParameters) {
     // Initialize I2C slave receive in interrupt mode
     HAL_I2C_Slave_Receive_IT(&hi2c1, i2c_rx_buffer, I2C_BUFFER_SIZE);

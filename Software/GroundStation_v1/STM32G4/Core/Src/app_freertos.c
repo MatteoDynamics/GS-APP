@@ -34,8 +34,16 @@
 #include "i2c.h"
 #include "semphr.h"
 #include "i2c_slave.h"
-#define MAX_CHUNK_SIZE 128 // Size of each chunk (adjust based on memory)
-#define MAX_AT_RESPONSE_SIZE 1024 // Max expected response size (1 KB)
+#define MAX_CHUNK_SIZE          128 // Size of each chunk (adjust based on memory)
+#define MAX_AT_RESPONSE_SIZE    1024 // Max expected response size (1 KB)
+#define SWITCH_WAIT_TIMEOUT_MS  5000
+#define SWITCH_POLL_INTERVAL_MS 100
+
+
+#define IS_SWITCH_ON(status, idx)  ((status) & (1 << (idx)))
+#define IS_LED_ON(status, index)  ((status) & (1 << (index)))
+
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -224,11 +232,80 @@ void RxTask(void const *argument) {
 
 void SendTask(void const *argument) {
     TxData_t txData;
+    char response[RX_BUFFER_SIZE];
+
     while (1) {
-        xQueueReceive(SendQueue, &txData, portMAX_DELAY);
-        HAL_UART_Transmit_DMA(txData.huart, txData.data, txData.length);
-        while (HAL_UART_GetState(txData.huart) == HAL_UART_STATE_BUSY_TX) {
-            taskYIELD();
+        if (xQueueReceive(SendQueue, &txData, portMAX_DELAY) == pdPASS) {
+            if (txData.huart == &huart1) { // Lora UART
+                txData.data[txData.length] = '\0'; // Null-terminate
+                uint8_t cmd = txData.data[0];
+                uint8_t switch_led_Mask[2] = {0};
+
+switch (cmd) {
+    case CMD_IGNITER:
+        switch_led_Mask[0] = SW_0;                        // Switch mask
+        switch_led_Mask[1] = LED_0 | LED_1;               // 2x igniter LEDs
+        break;
+
+    case CMD_DISCONNECT_1:
+        switch_led_Mask[0] = SW_1;                        // Switch mask
+        switch_led_Mask[1] = LED_2 | LED_3;               // 2x droid LEDs
+        break;
+
+    case CMD_DISCONNECT_2:
+        switch_led_Mask[0] = SW_2;
+        switch_led_Mask[1] = LED_2 | LED_3;
+        break;
+
+    case CMD_DEPR_N2:
+        switch_led_Mask[0] = SW_3;
+        break;
+
+    case CMD_DEPR_N20:
+        switch_led_Mask[0] = SW_4;
+        break;
+
+    case CMD_FILL_N2:
+        switch_led_Mask[0] = SW_5;
+        break;
+
+    case CMD_FILL_N20:
+        switch_led_Mask[0] = SW_6;
+        break;
+
+    case CMD_MICHAL_GRZYB:
+        switch_led_Mask[0] = SW_7;
+        break;
+    case 0x02:  // SETTINGS frame
+         // Lora_SendSettings((char *)txData.data, response, RESPONSE_TIMEOUT_MS);
+         //printf("Settings frame: %s\n", (char *)txData.data);
+         switch_led_Mask[0] = 0;
+         switch_led_Mask[1] = 0;
+    default:
+        switch_led_Mask[0] = 0;
+        switch_led_Mask[1] = 0;
+        break;
+}
+
+                if (switch_led_Mask[0] != 0) {
+                    uint32_t startTime = HAL_GetTick();
+                    // Wait for switch press with timeout
+                    while ((HAL_GetTick() - startTime) < SWITCH_WAIT_TIMEOUT_MS) {
+                        if (IS_SWITCH_ON(UtilityData.sw_leds_status[0], switch_led_Mask[0])) {
+                            Lora_SendCommand((char *)txData.data, response, RESPONSE_TIMEOUT_MS);
+                            break;
+                        }
+                        vTaskDelay(pdMS_TO_TICKS(SWITCH_POLL_INTERVAL_MS));
+                    }
+                    // Could add else timeout handling here if needed
+                } else {
+                    // No switch required, send immediately
+                    Lora_SendCommand((char *)txData.data, response, RESPONSE_TIMEOUT_MS);
+                }
+            } else {
+                // Normal DMA transmit for other UARTs
+                HAL_UART_Transmit_DMA(txData.huart, txData.data, txData.length);
+            }
         }
     }
 }
