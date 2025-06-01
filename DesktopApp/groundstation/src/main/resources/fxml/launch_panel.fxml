@@ -1,148 +1,153 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 
+<SplitPane dividerPositions="0.5" orientation="HORIZONTAL" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.pwr.groundstation.controller.LaunchController">
 
-<BorderPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="pl.pwr.groundstation.controller.LaunchController"
-            style="-fx-padding: 20;">
-
-    <top>
-        <VBox spacing="10">
-            <HBox spacing="20" alignment="CENTER_LEFT">
-                <Label text="Launch Sequence" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label text="Status:"/>
-                <Label fx:id="launchStatusLabel" text="READY" style="-fx-text-fill: green;"/>
-            </HBox>
-
-            <HBox spacing="20" alignment="CENTER">
-                <Label text="Countdown:" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
-                <Label fx:id="countdownLabel" text="T-00:00:00" style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: red;"/>
-
-                <Separator orientation="VERTICAL"/>
-
-                <VBox alignment="CENTER">
-                    <Button text="ARM" fx:id="armButton"  style="-fx-base: #ffcc99; -fx-min-width: 100;"/>
-                    <Label text="Safety Lock" style="-fx-font-size: 10;"/>
+    <!-- Left pane: empty, scrollable placeholder -->
+    <items>
+        <ScrollPane fitToHeight="true" fitToWidth="true">
+            <content>
+                <VBox spacing="10" style="-fx-padding: 20;">
+                    <!-- Empty placeholder for future content -->
                 </VBox>
+            </content>
+        </ScrollPane>
 
-                <VBox alignment="CENTER">
-                    <Button text="LAUNCH" fx:id="launchButton"  style="-fx-base: #ff9966; -fx-min-width: 100;" disable="true"/>
-                    <Label text="Requires ARM" style="-fx-font-size: 10;"/>
-                </VBox>
+        <!-- Right pane: existing launch UI + chart -->
+        <ScrollPane fitToHeight="true" fitToWidth="true">
+            <content>
+                <BorderPane style="-fx-padding: 20;">
 
-                <VBox alignment="CENTER">
-                    <Button text="ABORT" fx:id="abortButton"  style="-fx-base: red; -fx-text-fill: white; -fx-min-width: 100;"/>
-                    <Label text="Emergency Stop" style="-fx-font-size: 10;"/>
-                </VBox>
-            </HBox>
+                    <top>
+                        <VBox spacing="10">
+                            <HBox alignment="CENTER_LEFT" spacing="20">
+                                <Label style="-fx-font-size: 20; -fx-font-weight: bold;" text="Launch Sequence" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="Status:" />
+                                <Label fx:id="launchStatusLabel" style="-fx-text-fill: green;" text="READY" />
+                            </HBox>
 
-            <Separator/>
-        </VBox>
-    </top>
+                            <Separator />
+                        </VBox>
+                    </top>
 
-    <center>
-        <SplitPane dividerPositions="0.6" >
+                    <center>
+                        <SplitPane>
+                            <!-- Launch Parameters and Status -->
+                            <VBox spacing="20" style="-fx-padding: 10;">
+                                <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Launch Parameters" />
 
-            <!-- Launch Checklist -->
-            <VBox spacing="10" style="-fx-padding: 10;">
-                <Label text="Launch Checklist" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                                <GridPane hgap="10" vgap="10">
+                                    <!-- “Countdown Duration:” label -->
+                                    <Label style="-fx-font-weight: bold;" text="Countdown Duration:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
 
-                <ListView fx:id="checklistView" VBox.vgrow="ALWAYS"/>
+                                    <!-- Countdown display -->
+                                    <Label fx:id="countdownLabel" style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: red;" text="00:00:00" GridPane.columnIndex="1" GridPane.columnSpan="4" GridPane.rowIndex="1" />
 
-                <HBox spacing="10" alignment="CENTER_RIGHT">
-                    <Button text="Reset Checklist" />
-                    <Button text="Validate Checklist" />
-                </HBox>
-            </VBox>
+                                    <!-- Hours input -->
+                                    <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                        <children>
+                                            <TextField fx:id="countdownDurationFieldHours" prefWidth="60" text="0" />
+                                            <Label text="Hours" />
+                                        </children>
+                                    </HBox>
 
-            <!-- Launch Parameters and Status -->
-            <VBox spacing="20" style="-fx-padding: 10;">
-                <Label text="Launch Parameters" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                                    <!-- Minutes input -->
+                                    <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="2">
+                                        <children>
+                                            <TextField fx:id="countdownDurationFieldMinutes" prefWidth="60" text="0" />
+                                            <Label text="Minutes" />
+                                        </children>
+                                    </HBox>
 
-                <GridPane hgap="10" vgap="10">
-                    <Label text="Launch Mode:" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-font-weight: bold;"/>
-                    <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                        <RadioButton fx:id="automaticModeRadio" text="Automatic" selected="true">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="launchModeGroup"/>
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="manualModeRadio" text="Manual" toggleGroup="$launchModeGroup"/>
-                    </HBox>
+                                    <!-- Seconds input -->
+                                    <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="3" GridPane.rowIndex="2">
+                                        <children>
+                                            <TextField fx:id="countdownDurationFieldSeconds" prefWidth="60" text="0" />
+                                            <Label text="Seconds" />
+                                        </children>
+                                    </HBox>
 
-                    <Label text="Countdown Duration:" GridPane.columnIndex="0" GridPane.rowIndex="1" style="-fx-font-weight: bold;"/>
-                    <HBox spacing="5" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                        <TextField fx:id="countdownDurationField" prefWidth="80" text="60"/>
-                        <Label text="seconds"/>
-                    </HBox>
+                                    <!-- Send button -->
+                                    <Button onAction="#onSendCmdSoftDisarm" text="Send" GridPane.columnIndex="4" GridPane.rowIndex="2" />
 
-                    <Label text="Auto-Abort Threshold:" GridPane.columnIndex="0" GridPane.rowIndex="2" style="-fx-font-weight: bold;"/>
-                    <HBox spacing="5" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                        <TextField fx:id="autoAbortThresholdField" prefWidth="80" text="3"/>
-                        <Label text="critical errors"/>
-                    </HBox>
-                </GridPane>
+                                    <columnConstraints>
+                                        <ColumnConstraints />
+                                        <ColumnConstraints />
+                                        <ColumnConstraints />
+                                        <ColumnConstraints />
+                                        <ColumnConstraints />
+                                    </columnConstraints>
 
-                <Separator/>
+                                    <rowConstraints>
+                                        <RowConstraints />
+                                        <RowConstraints />
+                                        <RowConstraints />
+                                    </rowConstraints>
+                                </GridPane>
 
-                <Label text="System Status" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                                <!-- GridPane for ARM / LAUNCH / ABORT buttons with labels -->
+                                <GridPane hgap="20" vgap="10">
+                                    <columnConstraints>
+                                        <ColumnConstraints />
+                                        <ColumnConstraints />
+                                    </columnConstraints>
 
-                <GridPane hgap="10" vgap="10">
-                    <columnConstraints>
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="150"/>
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="100"/>
-                    </columnConstraints>
+                                    <!-- Row 0: ARM button and Safety Lock label -->
+                                    <Button fx:id="armButton" style="-fx-base: #ffcc99; -fx-min-width: 100;" text="ARM" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                    <Label text="Safety Lock" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                    <Label text="Guidance System:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                    <Label fx:id="guidanceLabel" text="OK" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                    <!-- Row 1: LAUNCH button and Requires ARM label -->
+                                    <Button fx:id="launchButton" disable="true" style="-fx-base: #ff9966; -fx-min-width: 100;" text="LAUNCH" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <Label text="Requires ARM" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                    <Label text="Flight Computer:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                    <Label fx:id="flightComputerLabel" text="OK" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                    <!-- Row 2: ABORT button and Emergency Stop label -->
+                                    <Button fx:id="abortButton" style="-fx-base: red; -fx-text-fill: white; -fx-min-width: 100;" text="ABORT" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                    <Label text="Emergency Stop" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                    <Label text="Telemetry System:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                    <Label fx:id="telemetryLabel" text="OK" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                    <rowConstraints>
+                                        <RowConstraints />
+                                        <RowConstraints />
+                                        <RowConstraints />
+                                    </rowConstraints>
+                                </GridPane>
 
-                    <Label text="Recovery System:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                    <Label fx:id="recoveryLabel" text="OK" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                <Separator />
 
-                    <Label text="Power System:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-                    <Label fx:id="powerLabel" text="OK" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                <!-- —— New “Engine Thrust” chart below everything —— -->
+                                <VBox spacing="5">
+                                    <LineChart fx:id="thrustChart" minHeight="250" title="Engine Thrust">
+                                        <xAxis>
+                                            <NumberAxis fx:id="thrustChartXAxis" autoRanging="false" label="Time (s)" lowerBound="0" upperBound="60" />
+                                        </xAxis>
+                                        <yAxis>
+                                            <NumberAxis fx:id="thrustChartYAxis" autoRanging="true" label="Thrust" />
+                                        </yAxis>
+                                    </LineChart>
+                                    <Label fx:id="thrustChartYLabel" style="-fx-font-size: 14px;" text="Y: " />
+                                    <Label fx:id="thrustChartTimeLabel" style="-fx-font-size: 14px;" text="00:00:00" />
+                                </VBox>
+                            </VBox>
+                        </SplitPane>
+                    </center>
 
-                    <Label text="Weather Conditions:" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
-                    <Label fx:id="weatherLabel" text="Acceptable" style="-fx-text-fill: green;" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
-                </GridPane>
-
-                <Separator/>
-
-                <VBox spacing="10">
-                    <Label text="Launch Authorization" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
-
-                    <HBox spacing="10" alignment="CENTER_LEFT">
-                        <CheckBox fx:id="rangeSecurityCheck" text="Range Security Clearance"/>
-                        <CheckBox fx:id="weatherCheck" text="Weather Conditions Acceptable"/>
-                        <CheckBox fx:id="safetyOfficerCheck" text="Safety Officer Approval"/>
-                    </HBox>
-
-                    <Button text="Request Launch Authorization" />
-                </VBox>
-            </VBox>
-        </SplitPane>
-    </center>
-
-    <bottom>
-        <VBox spacing="10" style="-fx-padding: 20 0 0 0;">
-            <Separator/>
-            <HBox spacing="10" alignment="CENTER_RIGHT">
-                <Button text="Previous: Filling"
-                        style="-fx-base: #ccffcc;" prefWidth="150"/>
-                <Button text="Next: Flight"
-                        style="-fx-base: #ccffcc;" prefWidth="150"/>
-            </HBox>
-        </VBox>
-    </bottom>
-
-</BorderPane>
+                </BorderPane>
+            </content>
+        </ScrollPane>
+    </items>
+</SplitPane>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.geometry.Pos?>
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
@@ -14,16 +13,15 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/23.0.1"
+<BorderPane style="-fx-padding: 20;"
+            xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="pl.pwr.groundstation.controller.FillingController"
-            style="-fx-padding: 20;">
+            fx:controller="pl.pwr.groundstation.controller.FillingController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="background-pane">
@@ -33,126 +31,301 @@
     </top>
 
     <center>
-        <SplitPane orientation="HORIZONTAL" dividerPositions="0.5" styleClass="background-pane">
+        <SplitPane dividerPositions="0.5" orientation="HORIZONTAL" styleClass="background-pane">
             <items>
                 <!-- Left pane: Scrollable grid of charts -->
-                <ScrollPane fitToWidth="true" fitToHeight="true">
+                <ScrollPane fitToHeight="true" fitToWidth="true">
                     <content>
-                        <GridPane hgap="10" vgap="10" alignment="TOP_CENTER" styleClass="background-pane">
+                        <GridPane alignment="TOP_CENTER" hgap="10" vgap="10" styleClass="background-pane">
                             <padding>
                                 <Insets top="10" right="10" bottom="10" left="10" />
                             </padding>
 
-                            <!-- Row 0 -->
-                            <LineChart fx:id="pressureChart1" title="Pressure Sensor 1" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                                <xAxis><NumberAxis label="Time (s)" lowerBound="0" upperBound="60" autoRanging="false"/></xAxis>
-                                <yAxis><NumberAxis label="Pressure"/></yAxis>
-                            </LineChart>
-                            <LineChart fx:id="pressureChart2" title="Pressure Sensor 2" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                <xAxis><NumberAxis label="Time (s)" lowerBound="0" upperBound="60" autoRanging="false"/></xAxis>
-                                <yAxis><NumberAxis label="Pressure"/></yAxis>
-                            </LineChart>
+                            <!-- Define two columns -->
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50" />
+                                <ColumnConstraints percentWidth="50" />
+                            </columnConstraints>
+                            <!-- Three rows -->
+                            <rowConstraints>
+                                <RowConstraints percentHeight="33" />
+                                <RowConstraints percentHeight="33" />
+                                <RowConstraints percentHeight="34" />
+                            </rowConstraints>
 
-                            <!-- Row 1 -->
-                            <LineChart fx:id="pressureChart3" title="Pressure Sensor 3" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                <xAxis><NumberAxis label="Time (s)" lowerBound="0" upperBound="60" autoRanging="false"/></xAxis>
-                                <yAxis><NumberAxis label="Pressure"/></yAxis>
-                            </LineChart>
-                            <LineChart fx:id="pressureChart4" title="Pressure Sensor 4" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                <xAxis><NumberAxis label="Time (s)" lowerBound="0" upperBound="60" autoRanging="false"/></xAxis>
-                                <yAxis><NumberAxis label="Pressure"/></yAxis>
-                            </LineChart>
+                            <!-- Row 0, Col 0: Pressure Sensor 1 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <LineChart fx:id="pressureChart1"
+                                           title="Pressure Sensor 1"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart1XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart1YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart1_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart1_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
 
-                            <!-- Row 2 -->
-                            <LineChart fx:id="thrustChart" title="Engine Thrust" GridPane.columnIndex="0" GridPane.rowIndex="2">
-                                <xAxis><NumberAxis label="Time (s)" lowerBound="0" upperBound="60" autoRanging="false"/></xAxis>
-                                <yAxis><NumberAxis label="Thrust"/></yAxis>
-                            </LineChart>
-                            <Pane GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                            <!-- Row 0, Col 1: Pressure Sensor 2 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <LineChart fx:id="pressureChart2"
+                                           title="Pressure Sensor 2"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart2XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart2YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart2_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart2_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
+
+                            <!-- Row 1, Col 0: Pressure Sensor 3 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                <LineChart fx:id="pressureChart3"
+                                           title="Pressure Sensor 3"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart3XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart3YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart3_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart3_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
+
+                            <!-- Row 1, Col 1: Pressure Sensor 4 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <LineChart fx:id="pressureChart4"
+                                           title="Pressure Sensor 4"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart4XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart4YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart4_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart4_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
+
+                            <!-- Row 2, Col 0: Pressure Sensor 5 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="0">
+                                <LineChart fx:id="pressureChart5"
+                                           title="Pressure Sensor 5"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart5XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart5YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart5_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart5_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
+
+                            <!-- Row 2, Col 1: Pressure Sensor 6 + overlays -->
+                            <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                <LineChart fx:id="pressureChart6"
+                                           title="Pressure Sensor 6"
+                                           minHeight="250">
+                                    <xAxis>
+                                        <NumberAxis fx:id="pressureChart6XAxis"
+                                                    label="Time (s)"
+                                                    autoRanging="false"
+                                                    lowerBound="0"
+                                                    upperBound="60" />
+                                    </xAxis>
+                                    <yAxis>
+                                        <NumberAxis fx:id="pressureChart6YAxis"
+                                                    label="Pressure"
+                                                    autoRanging="true" />
+                                    </yAxis>
+                                </LineChart>
+                                <Label fx:id="pressureChart6_XLabel"
+                                       text="Y: "
+                                       style="-fx-font-size: 14px;" />
+                                <Label fx:id="pressureChart6_TimeLabel"
+                                       text="00:00:00"
+                                       style="-fx-font-size: 14px;" />
+                            </VBox>
                         </GridPane>
                     </content>
                 </ScrollPane>
 
-                <!-- Right pane: timer and command list -->
-                <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="background-pane">
+                <!-- Right pane: command list -->
+                <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="background-pane">
                     <content>
-                        <VBox spacing="15" alignment="TOP_CENTER" styleClass="background-pane">
+                        <VBox alignment="TOP_CENTER" spacing="15" styleClass="background-pane">
                             <padding>
                                 <Insets top="10" right="10" bottom="10" left="10" />
                             </padding>
 
-                            <!-- Timer Control -->
-                            <HBox alignment="CENTER" spacing="10">
-                                <Label fx:id="timerLabel" text="00:00" styleClass="timer-label" />
-                                <Button fx:id="startTimerButton" text="Start" />
-                                <Button fx:id="stopTimerButton" text="Stop" />
-                            </HBox>
+                            <!-- Timer Control HBox (empty as before) -->
+                            <HBox alignment="CENTER" spacing="10" />
 
                             <Separator />
 
                             <!-- Command List -->
                             <GridPane hgap="10" vgap="5">
                                 <columnConstraints>
-                                    <ColumnConstraints percentWidth="40" />
-                                    <ColumnConstraints percentWidth="40" />
+                                    <!-- Four columns: 30% / 30% / 20% / 20% -->
+                                    <ColumnConstraints percentWidth="30" />
+                                    <ColumnConstraints percentWidth="30" />
+                                    <ColumnConstraints percentWidth="20" />
                                     <ColumnConstraints percentWidth="20" />
                                 </columnConstraints>
+                                <rowConstraints>
+                                    <!-- 12 rows for 12 commands -->
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                </rowConstraints>
 
-                                <!-- Commands Rows -->
+                                <!-- Wiersz 0: FUEL VALVE CLOSE -->
                                 <Label text="FUEL VALVE CLOSE" GridPane.rowIndex="0" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdFuelValveCloseField" promptText="X;Y" GridPane.rowIndex="0" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="0" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdFuelValveClose" text="Send" GridPane.rowIndex="0" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdFuelValveCloseValueLabel" text="0" GridPane.rowIndex="0" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 1: FUEL VALVE OPEN -->
                                 <Label text="FUEL VALVE OPEN" GridPane.rowIndex="1" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdFuelValveOpenField" promptText="X;Y" GridPane.rowIndex="1" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="1" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdFuelValveOpen" text="Send" GridPane.rowIndex="1" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdFuelValveOpenValueLabel" text="0" GridPane.rowIndex="1" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 2: FUEL VALVE OPEN ANGLE -->
                                 <Label text="FUEL VALVE OPEN ANGLE" GridPane.rowIndex="2" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdFuelValveAngleField" promptText="X;Y" GridPane.rowIndex="2" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="2" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdFuelValveAngle" text="Send" GridPane.rowIndex="2" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdFuelValveAngleValueLabel" text="0" GridPane.rowIndex="2" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 3: OXY VALVE CLOSE -->
                                 <Label text="OXY VALVE CLOSE" GridPane.rowIndex="3" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdOxyValveCloseField" promptText="X;Y" GridPane.rowIndex="3" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="3" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdOxyValveClose" text="Send" GridPane.rowIndex="3" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdOxyValveCloseValueLabel" text="0" GridPane.rowIndex="3" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 4: OXY VALVE OPEN -->
                                 <Label text="OXY VALVE OPEN" GridPane.rowIndex="4" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdOxyValveOpenField" promptText="X;Y" GridPane.rowIndex="4" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="4" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdOxyValveOpen" text="Send" GridPane.rowIndex="4" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdOxyValveOpenValueLabel" text="0" GridPane.rowIndex="4" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 5: OXY VALVE OPEN ANGLE -->
                                 <Label text="OXY VALVE OPEN ANGLE" GridPane.rowIndex="5" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdOxyValveAngleField" promptText="X;Y" GridPane.rowIndex="5" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="5" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdOxyValveAngle" text="Send" GridPane.rowIndex="5" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdOxyValveAngleValueLabel" text="0" GridPane.rowIndex="5" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 6: SOFT ARM -->
                                 <Label text="SOFT ARM" GridPane.rowIndex="6" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdSoftArmField" promptText="X;Y" GridPane.rowIndex="6" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="6" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdSoftArm" text="Send" GridPane.rowIndex="6" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdSoftArmValueLabel" text="0" GridPane.rowIndex="6" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 7: SOFT DISARM -->
                                 <Label text="SOFT DISARM" GridPane.rowIndex="7" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdSoftDisarmField" promptText="X;Y" GridPane.rowIndex="7" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="7" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdSoftDisarm" text="Send" GridPane.rowIndex="7" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdSoftDisarmValueLabel" text="0" GridPane.rowIndex="7" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 8: GS NOW -->
                                 <Label text="GS NOW" GridPane.rowIndex="8" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdGsNowField" promptText="X;Y" GridPane.rowIndex="8" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="8" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdGsNow" text="Send" GridPane.rowIndex="8" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdGsNowValueLabel" text="0" GridPane.rowIndex="8" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 9: HOLD IN -->
                                 <Label text="HOLD IN" GridPane.rowIndex="9" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdHoldInField" promptText="X;Y" GridPane.rowIndex="9" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="9" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdHoldIn" text="Send" GridPane.rowIndex="9" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdHoldInValueLabel" text="0" GridPane.rowIndex="9" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 10: HOLD OUT -->
                                 <Label text="HOLD OUT" GridPane.rowIndex="10" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdHoldOutField" promptText="X;Y" GridPane.rowIndex="10" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="10" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdHoldOut" text="Send" GridPane.rowIndex="10" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdHoldOutValueLabel" text="0" GridPane.rowIndex="10" GridPane.columnIndex="3" />
 
+                                <!-- Wiersz 11: STATE CHANGE → triggers popup -->
                                 <Label text="STATE CHANGE" GridPane.rowIndex="11" GridPane.columnIndex="0" />
                                 <TextField fx:id="cmdStateChangeField" promptText="X;Y" GridPane.rowIndex="11" GridPane.columnIndex="1" />
-                                <Button text="Send" GridPane.rowIndex="11" GridPane.columnIndex="2" />
+                                <Button onAction="#onSendCmdStateChange" text="Send" GridPane.rowIndex="11" GridPane.columnIndex="2" />
+                                <Label fx:id="cmdStateChangeValueLabel" text="0" GridPane.rowIndex="11" GridPane.columnIndex="3" />
                             </GridPane>
                         </VBox>
                     </content>
                 </ScrollPane>
-
             </items>
         </SplitPane>
     </center>
-
 </BorderPane>

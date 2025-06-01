@@ -203,6 +203,9 @@ public class DetachableTabPane extends TabPane {
         // 3) Build a Scene/Stage around it
         BorderPane root = new BorderPane(newPane);
         Scene scene = new Scene(root, 600, 400);
+        scene.getStylesheets().add(
+                getClass().getResource("/css/dark-theme.css").toExternalForm()
+        );
         Stage newStage = new Stage();
         newStage.setScene(scene);
         newStage.setTitle(tabToDetach.getText());

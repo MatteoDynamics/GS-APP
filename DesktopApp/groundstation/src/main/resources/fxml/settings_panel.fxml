@@ -33,75 +33,121 @@
                 <Label style="-fx-font-size:16; -fx-font-weight:bold;" text="Settings" />
                 <GridPane hgap="10" vgap="10">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="40"/>
-                        <ColumnConstraints percentWidth="40"/>
-                        <ColumnConstraints percentWidth="20"/>
+                        <!-- Adjusted to four columns: 35% / 35% / 15% / 15% -->
+                        <ColumnConstraints percentWidth="35"/>
+                        <ColumnConstraints percentWidth="35"/>
+                        <ColumnConstraints percentWidth="15"/>
+                        <ColumnConstraints percentWidth="15"/>
                     </columnConstraints>
                     <rowConstraints>
-                        <RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/>
-                        <RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/>
-                        <RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/><RowConstraints/>
+                        <!-- 15 rows total -->
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
                     </rowConstraints>
 
+                    <!-- Row 0: COUNTDOWN TIME -->
                     <Label text="COUNTDOWN TIME" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                     <TextField fx:id="countdownTimeField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendCountdownTime" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <Label fx:id="countdownTimeValueLabel" text="—" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
 
+                    <!-- Row 1: FUEL VALVE OPEN ANGLE -->
                     <Label text="FUEL VALVE OPEN ANGLE" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                     <TextField fx:id="fuelValveAngleField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendFuelValveAngle" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                    <Label fx:id="fuelValveAngleValueLabel" text="—" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
 
+                    <!-- Row 2: 1ST VALVE TIME FULL OPEN -->
                     <Label text="1ST VALVE TIME FULL OPEN" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                     <TextField fx:id="firstValveFullOpenField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendFirstValveFull" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                    <Label fx:id="firstValveFullOpenValueLabel" text="—" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
 
+                    <!-- Row 3: GET SETTINGS -->
                     <Label text="GET SETTINGS" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                     <TextField fx:id="getSettingsField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendGetSettings" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+                    <Label fx:id="getSettingsValueLabel" text="—" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
 
+                    <!-- Row 4: FLASH ENABLE -->
                     <Label text="FLASH ENABLE" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                     <TextField fx:id="flashEnableField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendFlashEnable" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+                    <Label fx:id="flashEnableValueLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
 
+                    <!-- Row 5: ABORT TIMER RESET -->
                     <Label text="ABORT TIMER RESET" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                     <TextField fx:id="abortTimerResetField" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendAbortReset" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+                    <Label fx:id="abortTimerResetValueLabel" text="—" GridPane.rowIndex="5" GridPane.columnIndex="3"/>
 
+                    <!-- Row 6: 2ND VALVE TIME FULL OPEN -->
                     <Label text="2ND VALVE TIME FULL OPEN" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
                     <TextField fx:id="secondValveFullOpenField" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendSecondValveFull" GridPane.rowIndex="6" GridPane.columnIndex="2"/>
+                    <Label fx:id="secondValveFullOpenValueLabel" text="—" GridPane.rowIndex="6" GridPane.columnIndex="3"/>
 
+                    <!-- Row 7: BOARD RESET -->
                     <Label text="BOARD RESET" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
                     <TextField fx:id="boardResetField" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendBoardReset" GridPane.rowIndex="7" GridPane.columnIndex="2"/>
+                    <Label fx:id="boardResetValueLabel" text="—" GridPane.rowIndex="7" GridPane.columnIndex="3"/>
 
+                    <!-- Row 8: 2ND VALVE TIME OPEN -->
                     <Label text="2ND VALVE TIME OPEN" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
                     <TextField fx:id="secondValveOpenField" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendSecondValveOpen" GridPane.rowIndex="8" GridPane.columnIndex="2"/>
+                    <Label fx:id="secondValveOpenValueLabel" text="—" GridPane.rowIndex="8" GridPane.columnIndex="3"/>
 
+                    <!-- Row 9: LORA FREQ KHZ -->
                     <Label text="LORA FREQ KHZ" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
                     <TextField fx:id="loraFreqField" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendLoraFreq" GridPane.rowIndex="9" GridPane.columnIndex="2"/>
+                    <Label fx:id="loraFreqValueLabel" text="—" GridPane.rowIndex="9" GridPane.columnIndex="3"/>
 
+                    <!-- Row 10: LORA TRANSMIT MS -->
                     <Label text="LORA TRANSMIT MS" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
                     <TextField fx:id="loraTransmitMsField" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendLoraTransmitMs" GridPane.rowIndex="10" GridPane.columnIndex="2"/>
+                    <Label fx:id="loraTransmitMsValueLabel" text="—" GridPane.rowIndex="10" GridPane.columnIndex="3"/>
 
+                    <!-- Row 11: FLASH FORMAT -->
                     <Label text="FLASH FORMAT" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
                     <TextField fx:id="flashFormatField" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendFlashFormat" GridPane.rowIndex="11" GridPane.columnIndex="2"/>
+                    <Label fx:id="flashFormatValueLabel" text="—" GridPane.rowIndex="11" GridPane.columnIndex="3"/>
 
+                    <!-- Row 12: ERROR RESET -->
                     <Label text="ERROR RESET" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
                     <TextField fx:id="errorResetField" GridPane.rowIndex="12" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendErrorReset" GridPane.rowIndex="12" GridPane.columnIndex="2"/>
+                    <Label fx:id="errorResetValueLabel" text="—" GridPane.rowIndex="12" GridPane.columnIndex="3"/>
 
+                    <!-- Row 13: IGNITION TIME -->
                     <Label text="IGNITION TIME" GridPane.rowIndex="13" GridPane.columnIndex="0"/>
                     <TextField fx:id="ignitionTimeField" GridPane.rowIndex="13" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendIgnitionTime" GridPane.rowIndex="13" GridPane.columnIndex="2"/>
+                    <Label fx:id="ignitionTimeValueLabel" text="—" GridPane.rowIndex="13" GridPane.columnIndex="3"/>
 
+                    <!-- Row 14: OXIDIZER VALVE OPEN ANGLE -->
                     <Label text="OXIDIZER VALVE OPEN ANGLE" GridPane.rowIndex="14" GridPane.columnIndex="0"/>
                     <TextField fx:id="oxidizerValveAngleField" GridPane.rowIndex="14" GridPane.columnIndex="1"/>
                     <Button text="Send" onAction="#onSendOxidizerAngle" GridPane.rowIndex="14" GridPane.columnIndex="2"/>
+                    <Label fx:id="oxidizerValveAngleValueLabel" text="—" GridPane.rowIndex="14" GridPane.columnIndex="3"/>
+
                 </GridPane>
             </VBox>
         </content>
