@@ -520,5 +520,37 @@
     -fx-effect: dropshadow(gaussian, white, 30, 0.7, 0, 0);
 }
 
+.droid-indicator {
+    -fx-background-color: #00aacc;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, #00aacc80, 10, 0.5, 0, 0);
+}
+
+.ign-indicator {
+    -fx-background-color: #ff3333;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, #ff333380, 10, 0.5, 0, 0);
+}
+
+.inactive-indicator {
+    -fx-background-color: #666666;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1.5;
+    -fx-effect: none;
+}
+
+.modern-log-area {
+    -fx-background-color: #1e1e1e; /* Dark terminal background */
+    -fx-text-fill: #ffffff; /* White text */
+    -fx-control-inner-background: #1e1e1e;
+    -fx-font-family: "Courier New";
+    -fx-font-size: 12px;
+    -fx-padding: 10px;
+}
 
 
