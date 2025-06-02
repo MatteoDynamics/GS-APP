@@ -2,10 +2,12 @@ package pl.pwr.groundstation.controller;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
@@ -72,7 +74,7 @@ public class FillingController implements Initializable {
     @FXML private Label pressureChart5_TimeLabel;
     @FXML private Label pressureChart6_TimeLabel;
 
-    // --- Command‐list injections (unchanged except popup hook) ---
+    // --- Command‐list injections ---
     @FXML private Label cmdFuelValveCloseValueLabel;
     @FXML private Label cmdFuelValveOpenValueLabel;
     @FXML private Label cmdFuelValveAngleValueLabel;
@@ -125,6 +127,14 @@ public class FillingController implements Initializable {
         pressureChart5.getData().add(series5);
         pressureChart6.getData().add(series6);
 
+        // Ensure charts have the modern-chart style class
+        pressureChart1.getStyleClass().add("modern-chart");
+        pressureChart2.getStyleClass().add("modern-chart");
+        pressureChart3.getStyleClass().add("modern-chart");
+        pressureChart4.getStyleClass().add("modern-chart");
+        pressureChart5.getStyleClass().add("modern-chart");
+        pressureChart6.getStyleClass().add("modern-chart");
+
         // 2) Turn OFF autoRanging on all X-axes; Y-axes remain autoRanging
         pressureChart1XAxis.setAutoRanging(false);
         pressureChart2XAxis.setAutoRanging(false);
@@ -165,18 +175,36 @@ public class FillingController implements Initializable {
         installHoverListener(pressureChart5, series5, pressureChart5XAxis, pressureChart5_XLabel);
         installHoverListener(pressureChart6, series6, pressureChart6XAxis, pressureChart6_XLabel);
 
-        // 6) Start timeline to drive data‐injection once per second
+        // 6) Defer style application until the scene is fully rendered
+        Platform.runLater(() -> {
+            applySeriesStyle(series1, "#00e0ff"); // Cyan
+            applySeriesStyle(series2, "#ffea00"); // Yellow
+            applySeriesStyle(series3, "#ff0077"); // Pink/Magenta
+            applySeriesStyle(series4, "#00ff00"); // Green
+            applySeriesStyle(series5, "#ff6600"); // Orange
+            applySeriesStyle(series6, "#9900ff"); // Purple
+        });
+
+        // 7) Start timeline to drive data-injection once per second
         startChartUpdates();
     }
 
     /**
-     * Each second:
-     * - increment timeCounter
-     * - compute y = 10 * timeCounter
-     * - append (timeCounter, y) to all series (trimming to 60 points)
-     * - shift each X‐axis range to [timeCounter-60 .. timeCounter]
-     * - update elapsed time labels under each chart
+     * Apply styles to a series' line safely.
      */
+    private void applySeriesStyle(XYChart.Series<Number, Number> series, String color) {
+        if (series.getNode() != null) {
+            Node line = series.getNode().lookup(".chart-series-line");
+            if (line != null) {
+                line.setStyle("-fx-stroke: " + color + ";");
+            }
+            // Symbol styling is handled by CSS (.modern-chart .chart-series-symbol)
+        }
+    }
+
+    // ... (rest of the methods remain unchanged) ...
+
+    // For reference, including one method to show no changes needed
     private void startChartUpdates() {
         updateTimeline = new Timeline(
                 new KeyFrame(Duration.ZERO, e -> addDataPoint()),
@@ -197,7 +225,6 @@ public class FillingController implements Initializable {
         appendToSeries(series5, timeCounter, yValue);
         appendToSeries(series6, timeCounter, yValue);
 
-        // Shift X‐axis for each chart to [timeCounter-60 .. timeCounter]
         updateXAxisRange(pressureChart1XAxis);
         updateXAxisRange(pressureChart2XAxis);
         updateXAxisRange(pressureChart3XAxis);
@@ -205,7 +232,6 @@ public class FillingController implements Initializable {
         updateXAxisRange(pressureChart5XAxis);
         updateXAxisRange(pressureChart6XAxis);
 
-        // Update elapsed time label under each chart
         String elapsed = formatSecondsAsHHMMSS(timeCounter);
         pressureChart1_TimeLabel.setText(elapsed);
         pressureChart2_TimeLabel.setText(elapsed);
@@ -215,9 +241,6 @@ public class FillingController implements Initializable {
         pressureChart6_TimeLabel.setText(elapsed);
     }
 
-    /**
-     * Append one (x, y) to the given series; if more than 60 points, drop oldest.
-     */
     private void appendToSeries(XYChart.Series<Number, Number> series, int x, double y) {
         ObservableList<XYChart.Data<Number, Number>> data = series.getData();
         data.add(new XYChart.Data<>(x, y));
@@ -226,9 +249,6 @@ public class FillingController implements Initializable {
         }
     }
 
-    /**
-     * If timeCounter <= 60, set [0..60]. Otherwise set [timeCounter-60 .. timeCounter].
-     */
     private void updateXAxisRange(NumberAxis xAxis) {
         if (timeCounter <= 60) {
             xAxis.setLowerBound(0);
@@ -239,11 +259,6 @@ public class FillingController implements Initializable {
         }
     }
 
-    /**
-     * Install a StringConverter on the X‐axis so that each tick label "n"
-     * is displayed as (n - timeCounter). That forces the leftmost tick to read "-60"
-     * and the rightmost tick to read "0" once timeCounter > 60.
-     */
     private void installRelativeTickFormatter(NumberAxis xAxis) {
         xAxis.setTickLabelFormatter(new javafx.util.StringConverter<Number>() {
             @Override
@@ -258,16 +273,11 @@ public class FillingController implements Initializable {
         });
     }
 
-    /**
-     * When mouse moves over the chart’s plot background, find the nearest data point by X
-     * in the given series, and display that point’s Y in xLabel (now labeled "Y: ...").
-     */
     private void installHoverListener(
             LineChart<Number, Number> chart,
             XYChart.Series<Number, Number> series,
             NumberAxis xAxis,
-            Label xLabel)
-    {
+            Label xLabel) {
         chart.lookup(".chart-plot-background").addEventHandler(
                 MouseEvent.MOUSE_MOVED,
                 new EventHandler<MouseEvent>() {
@@ -279,7 +289,6 @@ public class FillingController implements Initializable {
                         if (xValueNum == null) return;
                         double xValue = xValueNum.doubleValue();
 
-                        // Find nearest data point by X distance
                         double minDiff = Double.MAX_VALUE;
                         double nearestY = Double.NaN;
                         for (XYChart.Data<Number, Number> data : series.getData()) {
@@ -297,19 +306,12 @@ public class FillingController implements Initializable {
         );
     }
 
-    /**
-     * Convert an integer number of seconds into "HH:mm:ss" format.
-     */
     private String formatSecondsAsHHMMSS(int totalSeconds) {
         int hours = totalSeconds / 3600;
         int minutes = (totalSeconds % 3600) / 60;
         int seconds = totalSeconds % 60;
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
-
-    // ------------------------------
-    // Command‐list “Send” handlers (unchanged except popup on row 11)
-    // ------------------------------
 
     @FXML
     private void onSendCmdFuelValveClose() {
@@ -399,26 +401,17 @@ public class FillingController implements Initializable {
         cmdHoldOutField.clear();
     }
 
-    /**
-     * Row 11’s “STATE CHANGE → Send” button now opens a popup window that shows
-     * the six latest Y-values (one per pressure chart) in a 2×3 grid, refreshing every second.
-     * Values between 100 and 200 appear in green; all others in red.
-     * A Confirm button at the bottom closes the popup.
-     */
     @FXML
     private void onSendCmdStateChange() {
-        // 1) Create a new Stage for the popup
         Stage popupStage = new Stage();
         popupStage.initModality(Modality.APPLICATION_MODAL);
         popupStage.setTitle("Pressure Sensor Readings");
 
-        // 2) Build a 2x3 GridPane of Labels
         GridPane grid = new GridPane();
         grid.setHgap(20);
         grid.setVgap(10);
         grid.setPadding(new Insets(10));
 
-        // Six labels for each sensor’s current reading
         Label p1 = new Label();
         Label p2 = new Label();
         Label p3 = new Label();
@@ -426,7 +419,6 @@ public class FillingController implements Initializable {
         Label p5 = new Label();
         Label p6 = new Label();
 
-        // Place them in a 2 columns × 3 rows arrangement
         grid.add(p1, 0, 0);
         grid.add(p2, 1, 0);
         grid.add(p3, 0, 1);
@@ -434,28 +426,23 @@ public class FillingController implements Initializable {
         grid.add(p5, 0, 2);
         grid.add(p6, 1, 2);
 
-        // 3) “Confirm” button at bottom to close the popup
         Button confirmBtn = new Button("Confirm");
         confirmBtn.setOnAction(evt -> {
-            // Stop the updater Timeline, then close the popup
             popupTimeline.stop();
             popupStage.close();
         });
 
-        // 4) Place grid + confirm button into a BorderPane
         BorderPane root = new BorderPane();
         root.setCenter(grid);
         BorderPane.setMargin(confirmBtn, new Insets(10));
         root.setBottom(confirmBtn);
 
-        // 5) Create and show the Scene
         Scene scene = new Scene(root);
         popupStage.setScene(scene);
         popupStage.setWidth(350);
         popupStage.setHeight(300);
         popupStage.show();
 
-        // 6) Start a Timeline that refreshes these six labels every second
         popupTimeline = new Timeline(
                 new KeyFrame(Duration.ZERO, e -> {
                     updatePopupLabel(p1, series1);
@@ -471,14 +458,8 @@ public class FillingController implements Initializable {
         popupTimeline.play();
     }
 
-    // We store a reference so we can stop it when Confirm is clicked
     private Timeline popupTimeline;
 
-    /**
-     * Read the most recent data point’s Y from the given series,
-     * format it as “<value>” and set the label’s text. If it is
-     * between 100 and 200 (inclusive), text is green; otherwise red.
-     */
     private void updatePopupLabel(Label lbl, XYChart.Series<Number, Number> series) {
         ObservableList<XYChart.Data<Number, Number>> data = series.getData();
         if (data.isEmpty()) {
@@ -486,13 +467,11 @@ public class FillingController implements Initializable {
             lbl.setTextFill(Color.RED);
             return;
         }
-        // Get last data point
         XYChart.Data<Number, Number> lastPoint = data.get(data.size() - 1);
         double y = lastPoint.getYValue().doubleValue();
         String text = String.format("%.2f", y);
         lbl.setText(text);
 
-        // Color green if between 100 and 200 (inclusive), else red
         if (y >= 100 && y <= 200) {
             lbl.setTextFill(Color.GREEN);
         } else {

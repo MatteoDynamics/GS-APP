@@ -1,0 +1,522 @@
+/* General background and font color */
+/* Apply Nunito globally */
+* {
+    -fx-font-family: "Nunito Bold";
+}
+
+.root {
+    -fx-base: #202020; /* Keep a dark base */
+    -fx-background-image: url("../images/img.png"); /* Background image */
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover;
+    -fx-text-fill: #e0e0e0; /* Consistent light text */
+    -fx-font-size: 14px;
+}
+
+/* Labels */
+.label {
+    -fx-background-color: transparent; /* Labels themselves usually don't have a background */
+    -fx-text-fill: #e0e0e0;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: rgba(60, 63, 65, 0.4); /* Even more transparent button */
+    -fx-text-fill: #ffffff;
+    -fx-border-color: rgba(85, 85, 85, 0.4); /* More transparent border */
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 8 15; /* More generous padding */
+    -fx-font-size: 14px; /* Consistent font size */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0.0, 0, 2); /* Subtle shadow */
+    -fx-cursor: hand; /* Indicate clickable */
+}
+
+.button:hover {
+    -fx-background-color: rgba(80, 83, 87, 0.5); /* Lighter on hover, more transparent */
+    -fx-border-color: rgba(100, 100, 100, 0.5);
+}
+
+.button:pressed {
+    -fx-background-color: rgba(96, 99, 102, 0.5); /* Darker on press, more transparent */
+    -fx-border-color: rgba(110, 110, 110, 0.5);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0.0, 0, 1); /* Deeper shadow on press */
+}
+
+/* TextFields */
+.text-field {
+    -fx-background-color: rgba(60, 63, 65, 0.4); /* Even more transparent and dark */
+    -fx-text-fill: #e0e0e0;
+    -fx-prompt-text-fill: #888888;
+    -fx-border-color: rgba(85, 85, 85, 0.4); /* More transparent border */
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 5 10;
+    -fx-highlight-fill: #007bff; /* Modern highlight color (blue) */
+    -fx-highlight-text-fill: white;
+}
+
+/* TextAreas (for logs) */
+.text-area {
+    -fx-control-inner-background: rgba(43, 43, 43, 0.5); /* More transparent dark inner background */
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* More transparent dark outer background */
+    -fx-text-fill: #e0e0e0;
+    -fx-border-color: transparent; /* No explicit border for a softer look */
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.text-area .content {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* Ensure content area matches */
+}
+
+/* ProgressBars */
+.progress-bar {
+    -fx-accent: #00aacc; /* Brighter accent blue */
+    -fx-control-inner-background: rgba(68, 68, 68, 0.4); /* More transparent track background */
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+/* Sliders */
+.slider .track {
+    -fx-background-color: rgba(85, 85, 85, 0.4); /* More transparent track */
+    -fx-background-radius: 5;
+}
+
+.slider .thumb {
+    -fx-background-color: #00aacc; /* Consistent accent blue */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.0, 0, 2);
+}
+
+/* Separator */
+.separator .line {
+    -fx-background-color: rgba(68, 68, 68, 0.4); /* More transparent line */
+}
+
+/* VBox, HBox, GridPane, Pane etc. (container backgrounds for panels) */
+.pane, .vblock, .hblock, .grid-pane {
+    -fx-background-color: transparent; /* Keep these transparent by default */
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+}
+
+/* Specific background panes (main content areas like BorderPane and bottom VBox) */
+.background-pane {
+    -fx-background-color: transparent; /* Make it fully transparent to show root image */
+    -fx-background-radius: 0; /* No explicit background or radius */
+    -fx-padding: 0;
+    -fx-border-color: transparent; /* No border */
+    -fx-border-width: 0;
+    -fx-effect: none; /* Remove shadow to prevent "box" look here */
+}
+
+/* Style for the top bar HBox (header) */
+.top-bar-background {
+    -fx-background-color: rgba(0, 0, 0, 0.85); /* Even more transparent dark header */
+    -fx-background-radius: 0; /* Straight edges for top bar */
+    -fx-padding: 15;
+    -fx-border-color: transparent; /* Remove explicit border */
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 10, 0.0, 0, 3); /* Stronger shadow for separation below header */
+}
+
+/* Label styles in top bar */
+.top-bar-background .label {
+    -fx-text-fill: #e0e0e0;
+}
+
+/* Button styles in top bar */
+.top-bar-background .button {
+    -fx-background-color: #2d2d2d;
+    -fx-text-fill: #e0e0e0;
+    -fx-border-color: #3d3d3d;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+    -fx-padding: 5px 10px;
+}
+
+.top-bar-background .button:hover {
+    -fx-background-color: #3d3d3d;
+}
+
+.top-bar-background .button:pressed {
+    -fx-background-color: #1d1d1d;
+}
+
+/* Connection status label */
+#connectionStatusLabel {
+    -fx-text-fill: #ff5555; /* Red color for disconnected state */
+}
+
+/* Mission status label */
+#missionStatusLabel {
+    -fx-background-color: #1a1a1a;
+    -fx-text-fill: #00aacc; /* Cyan color for mission text */
+    -fx-border-color: #3d3d3d;
+}
+
+/* Style for the inner GridPanes (e.g., in settings_panel.fxml and filling_panel.fxml for charts/commands) */
+.transparent-inner-grid {
+    -fx-background-color: rgba(40, 40, 40, 0.55); /* More transparent dark for inner panels */
+    -fx-background-radius: 6; /* Slightly more rounded */
+    -fx-padding: 15; /* More internal padding */
+    -fx-border-color: transparent; /* Remove explicit border */
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 5, 0.0, 0, 2); /* Subtle inner shadow */
+}
+
+.numeric-label {
+    -fx-text-alignment: right;
+}
+
+/* TabPane transparency (the main "Settings, Filling, Launch" box) */
+.tab-pane {
+    -fx-background-color: transparent; /* Main tab pane background */
+    -fx-padding: 0;
+}
+
+.tab-pane .tab-header-area {
+    -fx-background-color: transparent; /* Header area matches main background */
+    -fx-padding: 0;
+}
+
+.tab-pane .tab-header-area .tab {
+    -fx-font-family: "Nunito Bold";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-background-color: rgba(50, 50, 50, 0.45); /* More transparent tab background */
+    -fx-border-color: transparent; /* No explicit border */
+    -fx-border-width: 0; /* Ensure no border */
+    -fx-border-radius: 5px 5px 0 0; /* Rounded top corners only */
+    -fx-background-radius: 5px 5px 0 0;
+    -fx-text-fill: #cccccc;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0.0, 0, 1);
+    -fx-cursor: hand;
+}
+
+.tab-pane .tab-header-area .tab:selected {
+    -fx-background-color: rgba(40, 40, 40, 0.6); /* More transparent selected tab */
+    -fx-border-color: transparent; /* No explicit border */
+    -fx-border-width: 0;
+    -fx-border-radius: 5px 5px 0 0;
+    -fx-background-radius: 5px 5px 0 0;
+    -fx-text-fill: #00aacc;
+    -fx-effect: none;
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: rgba(40, 40, 40, 0.55); /* More transparent content area */
+    -fx-background-radius: 0 5px 5px 5px; /* Rounded bottom-right/left if tabs are detached */
+    -fx-padding: 10px;
+    -fx-border-color: transparent; /* No explicit border */
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0.0, 0, 4);
+}
+
+/* Rule for the custom DetachableTabPane */
+.detachable-tab-pane {
+    -fx-background-color: transparent;
+}
+
+/* ScrollPane styling (wrapping charts and commands) */
+.scroll-pane {
+    -fx-background-color: transparent; /* Make scroll pane background fully transparent */
+    -fx-hbar-policy: never;
+    -fx-vbar-policy: never;
+    -fx-padding: 0;
+    -fx-border-color: transparent; /* Remove explicit border */
+    -fx-border-width: 0;
+    -fx-background-radius: 0; /* No background or radius for the wrapper */
+    -fx-border-radius: 0;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent; /* Ensure viewport is transparent */
+}
+
+.scroll-pane .scroll-bar:vertical,
+.scroll-pane .scroll-bar:horizontal {
+    -fx-background-color: rgba(40, 40, 40, 0.55); /* More transparent scrollbar background */
+    -fx-unit-increment: 15;
+    -fx-block-increment: 20;
+}
+
+.scroll-pane .scroll-bar .increment-button,
+.scroll-pane .scroll-bar .decrement-button {
+    -fx-background-color: rgba(60, 60, 60, 0.55); /* More transparent buttons */
+    -fx-padding: 0;
+    -fx-background-radius: 3;
+}
+
+.scroll-pane .scroll-bar .track-button {
+    -fx-background-color: rgba(40, 40, 40, 0.55);
+}
+
+.scroll-pane .scroll-bar .thumb {
+    -fx-background-color: rgba(90, 90, 90, 0.55); /* More transparent thumb */
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+}
+
+/* Chart Styling */
+.modern-chart {
+    -fx-background-color: rgba(40, 40, 40, 0.4); /* Even MORE transparent chart background */
+    -fx-background-radius: 6; /* Rounded corners */
+    -fx-padding: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0.0, 0, 2); /* Subtle shadow */
+    -fx-legend-visible: false; /* Hide legend if not needed, or style it separately */
+}
+
+/* Chart Title */
+.modern-chart .chart-title {
+    -fx-text-fill: #e0e0e0; /* Light text for title */
+    -fx-font-size: 1.2em;
+    -fx-font-weight: bold;
+}
+
+/* Chart Axes */
+.modern-chart .axis {
+    -fx-text-fill: #cccccc; /* Light text for axis labels */
+    -fx-font-size: 0.9em;
+}
+
+.modern-chart .axis-label {
+    -fx-text-fill: #cccccc;
+    -fx-font-size: 1.0em;
+}
+
+.modern-chart .axis:left .axis-label,
+.modern-chart .axis:right .axis-label {
+    -fx-padding: 0 0 0 10; /* Adjust padding for Y-axis label */
+}
+
+/* Tick Marks and Labels */
+.modern-chart .axis .tick-label {
+    -fx-fill: #bbbbbb; /* Lighter color for tick labels */
+    -fx-font-size: 0.8em;
+}
+
+/* Grid Lines */
+.modern-chart .chart-plot-background {
+    -fx-background-color: transparent; /* Make plot background transparent to see root image */
+}
+
+.modern-chart .chart-vertical-grid-lines,
+.modern-chart .chart-horizontal-grid-lines {
+    -fx-stroke: rgba(100, 100, 100, 0.2); /* Even lighter, more transparent grid lines */
+    -fx-stroke-width: 0.5;
+}
+
+.modern-chart .chart-vertical-zero-line,
+.modern-chart .chart-horizontal-zero-line {
+    -fx-stroke: rgba(150, 150, 150, 0.4); /* Slightly more prominent zero line */
+    -fx-stroke-width: 1;
+}
+
+/* Chart Series (Lines) */
+.modern-chart .chart-series-line {
+    -fx-stroke-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 3, 0.0, 0, 1);
+}
+
+/* Specific colors for data series lines */
+.modern-chart .data0.chart-series-line { -fx-stroke: #00e0ff; } /* Cyan */
+.modern-chart .data1.chart-series-line { -fx-stroke: #ffea00; } /* Yellow */
+.modern-chart .data2.chart-series-line { -fx-stroke: #ff0077; } /* Pink/Magenta */
+.modern-chart .data3.chart-series-line { -fx-stroke: #00ff00; } /* Green */
+.modern-chart .data4.chart-series-line { -fx-stroke: #ff6600; } /* Orange */
+.modern-chart .data5.chart-series-line { -fx-stroke: #9900ff; } /* Purple */
+
+/* Chart Symbols (Dots) */
+.modern-chart .chart-series-symbol {
+    -fx-background-color: black, white; /* Black dots with white outline */
+    -fx-background-radius: 2px; /* Smaller dots (previously 4px) */
+    -fx-padding: 2px; /* Adjust padding to control size */
+}
+
+/* Remove the specific symbol colors since we want all dots to be black */
+.modern-chart .data0.chart-series-symbol,
+.modern-chart .data1.chart-series-symbol,
+.modern-chart .data2.chart-series-symbol,
+.modern-chart .data3.chart-series-symbol,
+.modern-chart .data4.chart-series-symbol,
+.modern-chart .data5.chart-series-symbol {
+    -fx-background-color: black, white; /* Override to ensure all dots are black */
+}
+
+/* For the Engine Thrust chart in Launch tab (if it's the only data series) */
+.modern-chart .data0.chart-series-line { -fx-stroke: #FFD700; } /* Gold color for thrust */
+
+/* Modern Bottom Pane (Logs & PCB Statuses) */
+.modern-bottom-pane {
+    -fx-background-color: rgba(30, 30, 30, 0.7); /* Slightly darker and more opaque than other panels */
+    -fx-background-radius: 8; /* Rounded corners */
+    -fx-padding: 5 15 5 15; /* Reduced vertical padding to minimize height */
+    -fx-border-color: rgba(100, 100, 100, 0.3); /* Subtle border */
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0.0, 0, 3); /* Stronger shadow for depth */
+}
+
+/* Modern Section Label (e.g., "Logs & Status") */
+.modern-section-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff; /* Brighter white for emphasis */
+    -fx-padding: 0 0 5 0; /* Reduced padding to save vertical space */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 3, 0.0, 0, 1); /* Subtle shadow for depth */
+}
+
+/* Modern Log Area (TextArea) */
+.modern-log-area {
+    -fx-control-inner-background: rgba(25, 25, 25, 0.8); /* Darker, more opaque background */
+    -fx-background-color: rgba(25, 25, 25, 0.8); /* Match outer background */
+    -fx-text-fill: #d0d0d0; /* Slightly lighter text for better readability */
+    -fx-font-size: 13px; /* Slightly smaller font for logs */
+    -fx-font-family: "Nunito"; /* Use regular Nunito for better readability */
+    -fx-border-color: rgba(80, 80, 80, 0.5); /* Subtle border */
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5; /* Reduced padding to save vertical space */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0.0, 0, 2); /* Subtle shadow */
+}
+
+.modern-log-area .content {
+    -fx-background-color: rgba(25, 25, 25, 0.8); /* Ensure content matches */
+}
+
+.modern-log-area:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,255,0.3), 10, 0.0, 0, 3); /* Blue glow on hover */
+}
+
+/* Modern Status ScrollPane */
+.modern-status-scroll-pane {
+    -fx-background-color: rgba(35, 35, 35, 0.7); /* Slightly darker and more opaque */
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(80, 80, 80, 0.5); /* Subtle border */
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 5; /* Reduced padding to save vertical space */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0.0, 0, 2); /* Subtle shadow */
+}
+
+.modern-status-scroll-pane .viewport {
+    -fx-background-color: transparent; /* Keep viewport transparent */
+}
+
+/* Modern Status GridPane */
+.modern-status-grid {
+    -fx-background-color: transparent; /* Keep grid transparent */
+    -fx-padding: 5; /* Reduced padding to save vertical space */
+}
+
+/* Modern Status VBox (for each PCB status) */
+.modern-status-vbox {
+    -fx-background-color: transparent; /* Remove background to avoid overlap with label */
+    -fx-background-radius: 6;
+    -fx-padding: 5; /* Reduced padding to save vertical space */
+    -fx-alignment: center; /* Center alignment */
+    -fx-effect: none; /* Remove shadow to avoid overlap */
+    -fx-min-width: 90; /* Increased width for larger panels and labels */
+    -fx-min-height: 70; /* Reduced height to minimize vertical space */
+}
+
+.modern-status-vbox:hover {
+    -fx-scale-x: 1.05; /* Slight scale on hover */
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,255,0.3), 8, 0.0, 0, 2); /* Blue glow on hover */
+}
+
+/* Modern Status Panel (Replaces Circle for PCB status) */
+.modern-status-panel {
+    -fx-background-color: linear-gradient(to right, #ff3333 0%, #ff5555 100%); /* Red gradient for inactive */
+    -fx-background-radius: 6; /* Rounded corners */
+    -fx-border-color: #ffffff; /* White border */
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,0,0.5), 10, 0.0, 0, 3); /* Red glow for inactive */
+    -fx-cursor: hand; /* Indicate clickable */
+    -fx-pref-width: 70; /* Larger panel width */
+    -fx-pref-height: 40; /* Reduced height to minimize vertical space */
+}
+
+.modern-status-panel[status="active"] {
+    -fx-background-color: linear-gradient(to right, #33ff33 0%, #55ff55 100%); /* Green gradient for active */
+    -fx-effect: dropshadow(gaussian, rgba(0,255,0,0.5), 10, 0.0, 0, 3); /* Green glow for active */
+}
+
+.modern-status-panel:hover {
+    -fx-scale-x: 1.1; /* Slight scale on hover */
+    -fx-scale-y: 1.1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,255,0.5), 15, 0.0, 0, 4); /* Stronger blue glow on hover */
+}
+
+/* Modern Status Label (PCB name) */
+.modern-status-label {
+    -fx-background-color: rgba(60, 60, 60, 0.9); /* Slightly more opaque background for better contrast */
+    -fx-background-radius: 4; /* Rounded corners */
+    -fx-padding: 2 10; /* Reduced padding to save vertical space */
+    -fx-text-fill: #ffffff; /* Brighter white for better contrast */
+    -fx-font-size: 14px; /* Slightly larger font for readability */
+    -fx-font-weight: bold; /* Bold text for emphasis */
+    -fx-alignment: center; /* Center text */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 3, 0.0, 0, 1); /* Subtle shadow for depth */
+    -fx-min-width: 90; /* Increased width for longer name fields */
+}
+
+/* Modern Button (for Clear Logs and Export Logs) */
+.modern-button {
+    -fx-background-color: rgba(70, 70, 70, 0.7); /* Slightly darker button */
+    -fx-text-fill: #ffffff;
+    -fx-border-color: rgba(100, 100, 100, 0.5); /* Subtle border */
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 15; /* Reduced padding to save vertical space */
+    -fx-font-size: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0.0, 0, 2);
+    -fx-cursor: hand;
+}
+
+.modern-button:hover {
+    -fx-background-color: rgba(90, 90, 90, 0.7); /* Lighter on hover */
+    -fx-border-color: rgba(120, 120, 120, 0.5);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,255,0.3), 8, 0.0, 0, 2); /* Blue glow on hover */
+}
+
+.modern-button:pressed {
+    -fx-background-color: rgba(110, 110, 110, 0.7); /* Darker on press */
+    -fx-border-color: rgba(140, 140, 140, 0.5);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0.0, 0, 1);
+}
+
+#clockLabel {
+    -fx-text-fill: #00aacc;
+    -fx-font-weight: bold;
+}
+
+/* Logo styling */
+.image-view {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1);
+    -fx-padding: 0 5px 0 15px;
+}
+
+/* Title label styling */
+.title-label {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-padding: 0 20px 0 0;
+}
+
+.splash-root {
+    -fx-background-color: transparent;
+}
+
+.splash-image {
+    -fx-effect: dropshadow(gaussian, white, 30, 0.7, 0, 0);
+}
+

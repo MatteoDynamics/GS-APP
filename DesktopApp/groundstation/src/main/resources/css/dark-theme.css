@@ -4,89 +4,170 @@
     -fx-font-family: "Nunito Bold";
 }
 
-
 .root {
     -fx-base: #2b2b2b;
-    -fx-background: #2b2b2b;
-    -fx-background-color: #2b2b2b;
+    -fx-background-image: url("../images/background.jpg"); /* Background image */
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover;
     -fx-text-fill: #e0e0e0;
     -fx-font-size: 14px;
 }
 
 /* Labels */
 .label {
-    -fx-text-fill: #e0e0e0;
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+    -fx-text-fill: #e0e0e0; /* Solid text color for readability */
 }
 
 /* Buttons */
 .button {
-    -fx-background-color: #3c3f41;
+    -fx-background-color: rgba(60, 63, 65, 0.5); /* Already 50% transparent */
     -fx-text-fill: #ffffff;
-    -fx-border-color: #555;
+    -fx-border-color: rgba(85, 85, 85, 0.5); /* Transparent border */
     -fx-border-radius: 4;
 }
 
 .button:hover {
-    -fx-background-color: #505357;
+    -fx-background-color: rgba(80, 83, 87, 0.5); /* Already 50% transparent */
 }
 
 .button:pressed {
-    -fx-background-color: #606366;
+    -fx-background-color: rgba(96, 99, 102, 0.5); /* Already 50% transparent */
 }
 
 /* TextFields */
 .text-field {
-    -fx-background-color: #3c3f41;
+    -fx-background-color: rgba(60, 63, 65, 0.5); /* Already 50% transparent */
     -fx-text-fill: #e0e0e0;
     -fx-prompt-text-fill: #888888;
-    -fx-border-color: #555;
+    -fx-border-color: rgba(85, 85, 85, 0.5); /* Transparent border */
+}
+
+/* TextAreas (for logs) */
+.text-area {
+    -fx-control-inner-background: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey for inner background */
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey for outer background */
+    -fx-text-fill: #e0e0e0;
+    -fx-border-color: rgba(85, 85, 85, 0.5);
+    -fx-border-radius: 4;
 }
 
 /* ProgressBars */
 .progress-bar {
     -fx-accent: #00acc1;
-    -fx-control-inner-background: #444;
+    -fx-control-inner-background: rgba(68, 68, 68, 0.5); /* Already 50% transparent */
 }
 
 /* Sliders */
 .slider .track {
-    -fx-background-color: #555;
+    -fx-background-color: rgba(85, 85, 85, 0.5); /* Already 50% transparent */
 }
 
 .slider .thumb {
-    -fx-background-color: #00acc1;
+    -fx-background-color: #00acc1; /* Solid thumb for visibility */
 }
 
 /* Separator */
 .separator .line {
-    -fx-background-color: #444;
+    -fx-background-color: rgba(68, 68, 68, 0.5); /* Already 50% transparent */
 }
 
-/* VBox, HBox, GridPane, Pane etc. */
+/* VBox, HBox, GridPane, Pane etc. (including settings box and other panels) */
 .pane, .vbox, .hbox, .grid-pane {
-    -fx-background-color: #2b2b2b;
-}
-
-/* Border styles for panels */
-.vbox, .grid-pane {
-    -fx-border-color: #444;
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+    -fx-border-color: rgba(68, 68, 68, 0.5); /* Transparent border */
     -fx-border-width: 1;
     -fx-border-radius: 5;
     -fx-background-radius: 5;
 }
+
 .background-pane {
-    -fx-background-color: #2b2b2b; /* or your desired grey */
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
     -fx-background-radius: 5;
-    -fx-padding: 15;
+    -fx-padding: 0; /* Changed to 0 to remove padding */
+    -fx-border-color: rgba(68, 68, 68, 0.5); /* Transparent border */
 }
 
-.numeric-label{
+/* Style for the top bar HBox to make it non-transparent */
+.top-bar-background {
+    -fx-background-color: rgb(43, 43, 43); /* Solid dark grey (non-transparent) */
+    -fx-background-radius: 5;
+    -fx-padding: 15; /* Maintain padding for the top bar specifically */
+    -fx-border-color: rgba(68, 68, 68, 0.5);
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+}
+
+
+/* Style for the inner GridPanes */
+.transparent-inner-grid {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+.numeric-label {
     -fx-text-alignment: right;
 }
+
+/* TabPane transparency (the main "Settings, Filling, Launch" box) */
+.tab-pane {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+.tab-pane .tab-header-area {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
 .tab-pane .tab-header-area .tab {
     -fx-font-family: "Nunito";
     -fx-font-size: 16px;
     -fx-font-weight: 600;
     -fx-padding: 12 24 12 24;
     -fx-font-weight: bold;
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* Already 50% transparent */
+    -fx-border-color: rgba(68, 68, 68, 0.5); /* Transparent border */
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+/* Rule for the custom DetachableTabPane */
+.detachable-tab-pane {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+/* ScrollPane transparency */
+.scroll-pane {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+    -fx-hbar-policy: never;
+    -fx-vbar-policy: never;
+    -fx-padding: 0;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+.scroll-pane .scroll-bar:vertical,
+.scroll-pane .scroll-bar:horizontal {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+    -fx-unit-increment: 15;
+    -fx-block-increment: 20;
+}
+
+.scroll-pane .scroll-bar .increment-button,
+.scroll-pane .scroll-bar .decrement-button {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+    -fx-padding: 0;
+}
+
+.scroll-pane .scroll-bar .track-button {
+    -fx-background-color: rgba(43, 43, 43, 0.5); /* 50% transparent dark grey */
+}
+
+.scroll-pane .scroll-bar .thumb {
+    -fx-background-color: rgba(100, 100, 100, 0.5); /* Already 50% transparent */
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import pl.pwr.groundstation.ui.DetachableTabPane?>
-
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -14,45 +13,52 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
 
-<BorderPane prefHeight="887.0" prefWidth="1298.0" style="-fx-padding:15;" styleClass="background-pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.pwr.groundstation.controller.MainController">
+<BorderPane prefHeight="887.0" prefWidth="1298.0" styleClass="background-pane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.pwr.groundstation.controller.MainController">
 
-    <!-- TOP: logo/status bar -->
     <top>
-        <HBox alignment="CENTER_LEFT" prefHeight="88.0" prefWidth="1269.0" spacing="10" styleClass="background-pane" stylesheets="@../css/dark-theme.css">
-            <Label style="-fx-font-size: 30; -fx-font-weight: bold;" text="Ground Station">
-                <font><Font size="20.0" /></font>
-            </Label>
+        <HBox alignment="CENTER_LEFT" prefHeight="88.0" prefWidth="1269.0" spacing="15" styleClass="top-bar-background">
+            <!-- Logo and Title Group -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <ImageView fitHeight="40" fitWidth="40" preserveRatio="true">
+                    <image>
+                        <Image url="@/images/logo_app.jpg" />
+                    </image>
+                </ImageView>
+                <Label style="-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: white;" text="GROUND STATION" />
+            </HBox>
 
-            <!-- 1. CLOCK -->
-            <Label fx:id="clockLabel" alignment="CENTER" prefWidth="150" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="00:00:00" textAlignment="CENTER" />
-
-            <!-- 2. CONNECTION STATUS -->
-            <Label fx:id="connectionText" style="-fx-font-size: 20;" text="Connection:" />
+            <!-- Time and Connection Status -->
+            <Label fx:id="clockLabel" alignment="CENTER" prefWidth="150" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="00:00:00" textAlignment="CENTER" />
+            <Label fx:id="connectionText" style="-fx-font-size: 20; -fx-text-fill: white;" text="Connection:" />
             <Label fx:id="connectionStatusLabel" style="-fx-text-fill: red; -fx-font-size: 20;" text="Disconnected" />
 
-            <Button fx:id="ConnectBurron" text="Connect" />
-            <Button fx:id="DisconnectButton" text="Disconnect" />
-            <Button fx:id="HoldButton" text="Hold" />
+            <!-- Control Buttons -->
+            <Button fx:id="ConnectBurron" text="Connect" styleClass="top-bar-button" />
+            <Button fx:id="DisconnectButton" text="Disconnect" styleClass="top-bar-button" />
+            <Button fx:id="HoldButton" text="Hold" styleClass="top-bar-button" />
 
-            <Label fx:id="FreqLabelText" text="RSSI = " />
-            <Label fx:id="FreqLabelValue" text="-50" />
-            <Label fx:id="FreqLabelUntis" text="dB" />
+            <!-- Mission Status -->
+            <Label fx:id="missionText" style="-fx-font-size: 20; -fx-text-fill: white;" text="MISSION:" />
+            <Label fx:id="missionStatusLabel" style="-fx-background-color: black; -fx-text-fill: #00aacc; -fx-font-size: 22px; -fx-padding: 5 15; -fx-border-radius: 5; -fx-background-radius: 5; -fx-min-width: 100px; -fx-alignment: center;" text="FLIGHT" />
 
-            <!-- 3. MISSION STATUS -->
-            <Label fx:id="missionText" style="-fx-font-size: 20;" text="Mission:" />
-            <Label fx:id="missionStatusLabel" style="-fx-background-color: yellow; -fx-text-fill: red; -fx-font-size: 27;" text="testing" />
-            <Label fx:id="secondTimerLabel"
-                   text="60"
-                   style="-fx-font-size: 20; -fx-padding: 0 0 0 10;" />
+            <Region HBox.hgrow="ALWAYS" />
+
+            <!-- Signal Strength -->
+            <Label fx:id="FreqLabelText" style="-fx-text-fill: white;" text="RSSI = " />
+            <Label fx:id="FreqLabelValue" style="-fx-text-fill: white;" text="-50" />
+            <Label fx:id="FreqLabelUntis" style="-fx-text-fill: white;" text="dB" />
+            <Label fx:id="secondTimerLabel" style="-fx-font-size: 20; -fx-padding: 0 0 0 10; -fx-text-fill: white;" text="60" />
         </HBox>
     </top>
 
-    <!-- CENTER: TabPane -->
     <center>
-        <DetachableTabPane fx:id="mainTabPane"> <!-- detachable -->
+        <DetachableTabPane fx:id="mainTabPane">
             <Tab closable="false" text="Settings">
                 <fx:include source="settings_panel.fxml" />
             </Tab>
@@ -65,23 +71,15 @@
         </DetachableTabPane>
     </center>
 
-    <!-- BOTTOM: Logs + Circles + Buttons -->
     <bottom>
-        <VBox spacing="8" style="-fx-padding:10;" styleClass="background-pane" BorderPane.alignment="CENTER">
-
-            <!-- Logs title -->
-            <Label style="-fx-font-weight:bold;" text="Logs" />
-
-            <!-- Row: TextArea (left) + Circles (right) -->
-            <HBox spacing="10">
-
-                <!-- Logs TextArea -->
-                <TextArea fx:id="logTextArea" editable="false" maxHeight="200" prefWidth="800" wrapText="true" HBox.hgrow="ALWAYS" />
-
-                <!-- Circles panel -->
-                <ScrollPane fitToHeight="true" fitToWidth="true" prefWidth="300" style="-fx-padding:5;">
+        <VBox spacing="5" styleClass="modern-bottom-pane" BorderPane.alignment="CENTER">
+            <Region prefHeight="20" />
+            <Label styleClass="modern-section-label" text="Logs Status" />
+            <HBox spacing="15" style="-fx-padding: 0 0 0 30px;">
+                <TextArea fx:id="logTextArea" editable="false" maxHeight="200" prefWidth="600" wrapText="true" styleClass="modern-log-area" HBox.hgrow="ALWAYS" />
+                <ScrollPane fitToHeight="true" fitToWidth="true" prefWidth="400" styleClass="modern-status-scroll-pane">
                     <content>
-                        <GridPane hgap="10" vgap="10">
+                        <GridPane hgap="10" vgap="10" styleClass="modern-status-grid">
                             <columnConstraints>
                                 <ColumnConstraints percentWidth="25" />
                                 <ColumnConstraints percentWidth="25" />
@@ -92,47 +90,45 @@
                                 <RowConstraints />
                                 <RowConstraints />
                             </rowConstraints>
-
-                            <!-- Row 0: PCB1–4 -->
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                                <Circle fx:id="PCB1" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB1" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Pane fx:id="PCB1Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="T-COM" styleClass="modern-status-label" />
                             </VBox>
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                <Circle fx:id="PCB2" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB2" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Pane fx:id="PCB2Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="T-PWR" styleClass="modern-status-label" />
                             </VBox>
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                                <Circle fx:id="PCB3" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB3" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                <Pane fx:id="PCB3Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="T-SOL" styleClass="modern-status-label" />
                             </VBox>
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                                <Circle fx:id="PCB4" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB4" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                                <Pane fx:id="PCB4Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="T-SENS" styleClass="modern-status-label" />
                             </VBox>
-
-                            <!-- Row 1: PCB5–7 -->
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                <Circle fx:id="PCB5" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB5" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Pane fx:id="PCB5Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="T-WGHT" styleClass="modern-status-label" />
                             </VBox>
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                <Circle fx:id="PCB6" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB6" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Pane fx:id="PCB6Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="OBC_MCB" styleClass="modern-status-label" />
                             </VBox>
-                            <VBox alignment="CENTER" spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                                <Circle fx:id="PCB7" fill="red" radius="10" stroke="black" strokeWidth="1" />
-                                <Label text="PCB7" />
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                <Pane fx:id="PCB7Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="OBC-RCVR" styleClass="modern-status-label" />
+                            </VBox>
+                            <VBox alignment="CENTER" spacing="10" styleClass="modern-status-vbox" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                                <Pane fx:id="PCB8Panel" prefHeight="40" prefWidth="70" styleClass="modern-status-panel" />
+                                <Label text="OBC-COM" styleClass="modern-status-label" />
                             </VBox>
                         </GridPane>
                     </content>
                 </ScrollPane>
             </HBox>
-
-            <!-- Buttons row under TextArea -->
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <Button fx:id="ClearLogsButton" onAction="#onClearLogs" text="Clear Logs" />
-                <Button fx:id="ExportLogsButton" onAction="#onExportLogs" text="Export Logs" />
+                <Button fx:id="ClearLogsButton" onAction="#onClearLogs" text="Clear Logs" styleClass="modern-button" />
+                <Button fx:id="ExportLogsButton" onAction="#onExportLogs" text="Export Logs" styleClass="modern-button" />
             </HBox>
         </VBox>
     </bottom>
