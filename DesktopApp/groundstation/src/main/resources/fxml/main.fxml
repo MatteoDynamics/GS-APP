@@ -39,9 +39,9 @@
             <Label fx:id="connectionStatusLabel" style="-fx-text-fill: red; -fx-font-size: 20;" text="Disconnected" />
 
             <!-- Control Buttons -->
-            <Button fx:id="ConnectBurron" text="Connect" styleClass="top-bar-button" />
-            <Button fx:id="DisconnectButton" text="Disconnect" styleClass="top-bar-button" />
-            <Button fx:id="HoldButton" text="Hold" styleClass="top-bar-button" />
+            <Button fx:id="ConnectBurron" text="Connect" styleClass="top-bar-button" onAction="#onToggleConnection"/>
+            <Button fx:id="DisconnectButton" text="Disconnect" styleClass="top-bar-button" onAction="#onToggleConnection"/>
+            <Button fx:id="HoldButton" text="Hold" styleClass="top-bar-button" onAction="#onHoldButton"/>
 
             <!-- Mission Status -->
             <Label fx:id="missionText" style="-fx-font-size: 20; -fx-text-fill: white;" text="MISSION:" />
@@ -57,6 +57,8 @@
         </HBox>
     </top>
 
+
+
     <center>
         <DetachableTabPane fx:id="mainTabPane">
             <Tab closable="false" text="Settings">
@@ -68,6 +70,7 @@
             <Tab closable="false" text="Launch">
                 <fx:include source="launch_panel.fxml" />
             </Tab>
+
         </DetachableTabPane>
     </center>
 
@@ -132,5 +135,7 @@
             </HBox>
         </VBox>
     </bottom>
+
+
 
 </BorderPane>

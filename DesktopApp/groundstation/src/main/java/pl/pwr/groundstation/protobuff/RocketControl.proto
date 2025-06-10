@@ -1,0 +1,202 @@
+syntax = "proto3";
+
+
+option java_package = "";
+option java_outer_classname = "GroundStationProto";
+
+// Command types for ground station to rocket communication
+enum CommandType {
+  FUEL_VALVE_CLOSE = 0;
+  FUEL_VALVE_OPEN = 1;
+  FUEL_VALVE_ANGLE = 2;
+  OXY_VALVE_CLOSE = 3;
+  OXY_VALVE_OPEN = 4;
+  OXY_VALVE_ANGLE = 5;
+  SOFT_ARM = 6;
+  SOFT_DISARM = 7;
+  GS_NOW = 8;
+  HOLD_IN = 9;
+  HOLD_OUT = 10;
+  STATE_CHANGE = 11;
+  COUNTDOWN_TIME = 12;
+  FLASH_ENABLE = 13;
+  ABORT_TIMER_RESET = 14;
+  BOARD_RESET = 15;
+  LORA_FREQ = 16;
+  LORA_TRANSMIT_MS = 17;
+  FLASH_FORMAT = 18;
+  ERROR_RESET = 19;
+  IGNITION_TIME = 20;
+  GET_SETTINGS = 21;
+  VV_TOP_OPEN = 22;
+  VV_TOP_CLOSE = 23;
+  VV_BOTTOM_OPEN = 24;
+  VV_BOTTOM_CLOSE = 25;
+  VV_TOP_HEATING_ON = 26;
+  VV_TOP_HEATING_OFF = 27;
+  VV_BOTTOM_HEATING_ON = 28;
+  VV_BOTTOM_HEATING_OFF = 29;
+  N2O_FILL_VALVE_OPEN = 30;
+  N2O_FILL_VALVE_CLOSE = 31;
+  N2_FILL_VALVE_OPEN = 32;
+  N2_FILL_VALVE_CLOSE = 33;
+}
+
+// Valve status enumeration
+enum ValveStatus {
+  CLOSED = 0;
+  OPEN = 1;
+  OPENING = 2;
+  CLOSING = 3;
+  ERROR = 4;
+}
+
+// Heating status enumeration
+enum HeatingStatus {
+  OFF = 0;
+  ON = 1;
+  HEATING = 2;
+  ERROR_HEATING = 3;
+}
+
+// Mission status enumeration
+enum MissionStatus {
+  STANDBY = 0;
+  FILLING = 1;
+  ARMED = 2;
+  LAUNCH = 3;
+  FLIGHT = 4;
+  RECOVERY = 5;
+  ERROR_MISSION = 6;
+}
+
+// Command message from ground station to rocket
+message CommandMessage {
+  CommandType command_type = 1;
+  uint32 timestamp = 2;
+  uint32 sequence_id = 3;
+
+  // Command parameters (optional, depends on command type)
+  float float_param = 4;
+  int32 int_param = 5;
+  string string_param = 6;
+
+  // Checksum for data integrity
+  uint32 checksum = 7;
+}
+
+// Telemetry message from rocket to ground station
+message TelemetryMessage {
+  uint32 timestamp = 1;
+  uint32 sequence_id = 2;
+
+  // Pressure sensors (bar)
+  float pressure1 = 3;
+  float pressure2 = 4;
+  float pressure3 = 5;
+  float pressure4 = 6;
+  float pressure5 = 7;
+  float pressure6 = 8;
+
+  // Temperature sensors (°C)
+  float temperature1 = 9;
+  float temperature2 = 10;
+  float temperature3 = 11;
+
+  // Valve statuses
+  ValveStatus vv_top_status = 12;
+  ValveStatus vv_bottom_status = 13;
+  ValveStatus n2o_fill_valve_status = 14;
+  ValveStatus n2_fill_valve_status = 15;
+
+  // Heating statuses
+  HeatingStatus vv_top_heating_status = 16;
+  HeatingStatus vv_bottom_heating_status = 17;
+
+  // Mission status
+  MissionStatus mission_status = 18;
+
+  // Battery and system health
+  float battery_voltage = 19;
+  float battery_current = 20;
+  uint32 system_health = 21; // Bitmask for various system statuses
+
+  // GPS and altitude (if available)
+  float latitude = 22;
+  float longitude = 23;
+  float altitude = 24;
+  float velocity = 25;
+
+  // Engine/thrust data
+  float thrust = 26;
+
+  // Communication signal strength
+  int32 rssi = 27;
+
+  // Countdown timer
+  int32 countdown_seconds = 28;
+
+  // Checksum for data integrity
+  uint32 checksum = 29;
+}
+
+// Settings configuration message
+message SettingsMessage {
+  uint32 timestamp = 1;
+
+  // Valve timing settings
+  float fuel_valve_open_angle = 2;
+  float oxidizer_valve_open_angle = 3;
+  uint32 first_valve_full_open_time = 4;
+  uint32 second_valve_full_open_time = 5;
+  uint32 second_valve_open_time = 6;
+  uint32 ignition_time = 7;
+
+  // Communication settings
+  uint32 lora_freq_khz = 8;
+  uint32 lora_transmit_ms = 9;
+
+  // System settings
+  bool flash_enable = 10;
+  uint32 countdown_time = 11;
+
+  // Target pressures
+  float target_n2o_pressure = 12;
+  float target_n2_pressure = 13;
+  float valve_open_time = 14;
+
+  uint32 checksum = 15;
+}
+
+// System status message
+message SystemStatusMessage {
+  uint32 timestamp = 1;
+
+  // PCB statuses (bitmask or individual flags)
+  bool pcb_tcom_ok = 2;
+  bool pcb_tpwr_ok = 3;
+  bool pcb_tsol_ok = 4;
+  bool pcb_tsens_ok = 5;
+  bool pcb_twght_ok = 6;
+  bool obc_mcb_ok = 7;
+  bool obc_rcvr_ok = 8;
+  bool obc_com_ok = 9;
+
+  // External system statuses
+  bool rf_flight_ok = 10;
+  bool canary_rocket_ok = 11;
+  bool fill_system_ok = 12;
+  bool cameras_ok = 13;
+
+  uint32 checksum = 14;
+}
+
+// Acknowledgment message
+message AckMessage {
+  uint32 timestamp = 1;
+  uint32 ack_sequence_id = 2; // Sequence ID of the message being acknowledged
+  CommandType ack_command_type = 3; // Command type being acknowledged
+  bool success = 4;
+  string error_message = 5; // Optional error description
+  uint32 checksum = 6;
+}

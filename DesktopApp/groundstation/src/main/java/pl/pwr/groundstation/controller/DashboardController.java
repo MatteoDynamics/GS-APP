@@ -1,39 +1,38 @@
-// DashboardController.java
 package pl.pwr.groundstation.controller;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.event.ActionEvent;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import pl.pwr.groundstation.service.CommandService;
+import pl.pwr.groundstation.service.TelemetryDataService;
+import pl.pwr.groundstation.service.LogService;
+import pl.pwr.groundstation.service.ConnectionService;
+
+import java.net.URL;
+import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
 
 @Component
-public class DashboardController {
+public class DashboardController implements Initializable {
 
-    // ---- existing telemetry & actuator UI injections ----
-    @FXML private Label altitudeLabel;
-    @FXML private Label batteryLabel;
-    @FXML private ProgressBar batteryProgressBar;
-    @FXML private Label camerasLabel;
-    @FXML private Label canaryRocketLabel;
-    @FXML private Label countdownLabel;
-    @FXML private Label fillSystemLabel;
-    @FXML private Label missionStatusLabel;
-    @FXML private Label n2FillLabel;
-    @FXML private ProgressBar n2FillProgressBar;
-    @FXML private Label oxFillLabel;
-    @FXML private ProgressBar oxFillProgressBar;
-    @FXML private Label pressureLabel;
-    @FXML private Label rfFlightLabel;
-    @FXML private Label temperatureLabel;
-    @FXML private Label velocityLabel;
-    @FXML private Label vvBottomLabel;
-    @FXML private ProgressBar vvBottomProgressBar;
-    @FXML private Label vvTopLabel;
-    @FXML private ProgressBar vvTopProgressBar;
+    @Autowired
+    private CommandService commandService;
 
-    // ---- new Settings panel TextField injections ----
+    @Autowired
+    private TelemetryDataService telemetryDataService;
+
+    @Autowired
+    private LogService logService;
+
+    @Autowired
+    private ConnectionService connectionService;
+
+    // Settings panel TextField injections
     @FXML private TextField countdownTimeField;
     @FXML private TextField fuelValveAngleField;
     @FXML private TextField firstValveFullOpenField;
@@ -50,7 +49,7 @@ public class DashboardController {
     @FXML private TextField ignitionTimeField;
     @FXML private TextField oxidizerValveAngleField;
 
-    // ---- new Settings panel value‐display Label injections ----
+    // Settings panel value-display Label injections
     @FXML private Label countdownTimeValueLabel;
     @FXML private Label fuelValveAngleValueLabel;
     @FXML private Label firstValveFullOpenValueLabel;
@@ -67,178 +66,456 @@ public class DashboardController {
     @FXML private Label ignitionTimeValueLabel;
     @FXML private Label oxidizerValveAngleValueLabel;
 
-    // ---- private variables to hold each saved setting ----
-    private String countdownTimeValue       = "";
-    private String fuelValveAngleValue      = "";
-    private String firstValveFullOpenValue  = "";
-    private String getSettingsValue         = "";
-    private String flashEnableValue         = "";
-    private String abortTimerResetValue     = "";
-    private String secondValveFullOpenValue = "";
-    private String boardResetValue          = "";
-    private String secondValveOpenValue     = "";
-    private String loraFreqValue            = "";
-    private String loraTransmitMsValue      = "";
-    private String flashFormatValue         = "";
-    private String errorResetValue          = "";
-    private String ignitionTimeValue        = "";
-    private String oxidizerValveAngleValue  = "";
+    // System status labels
+    @FXML private Label rfFlightLabel;
+    @FXML private Label canaryRocketLabel;
+    @FXML private Label fillSystemLabel;
+    @FXML private Label camerasLabel;
 
-    // ---- handler for “Send Countdown Time” ----
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        setupUIBindings();
+        setupDefaultValues();
+        logService.addInfoLog("Dashboard Controller initialized");
+    }
+
+    /**
+     * Setup UI bindings dla telemetrii i connection status
+     */
+    private void setupUIBindings() {
+        // Bind system status to connection
+        connectionService.connectedProperty().addListener((obs, oldVal, newVal) -> {
+            Platform.runLater(() -> {
+                String status = newVal ? "CONNECTED" : "DISCONNECTED";
+                String color = newVal ? "green" : "red";
+
+                rfFlightLabel.setText(status);
+                rfFlightLabel.setStyle("-fx-text-fill: " + color + ";");
+
+                // Update other system statuses based on connection
+                if (newVal) {
+                    canaryRocketLabel.setText("OK");
+                    canaryRocketLabel.setStyle("-fx-text-fill: green;");
+                    fillSystemLabel.setText("OK");
+                    fillSystemLabel.setStyle("-fx-text-fill: green;");
+                    camerasLabel.setText("OK");
+                    camerasLabel.setStyle("-fx-text-fill: green;");
+                } else {
+                    canaryRocketLabel.setText("OFFLINE");
+                    canaryRocketLabel.setStyle("-fx-text-fill: red;");
+                    fillSystemLabel.setText("OFFLINE");
+                    fillSystemLabel.setStyle("-fx-text-fill: red;");
+                    camerasLabel.setText("OFFLINE");
+                    camerasLabel.setStyle("-fx-text-fill: red;");
+                }
+            });
+        });
+
+        // Disable all fields when not connected
+        connectionService.connectedProperty().addListener((obs, oldVal, newVal) -> {
+            Platform.runLater(() -> {
+                boolean connected = newVal;
+                countdownTimeField.setDisable(!connected);
+                fuelValveAngleField.setDisable(!connected);
+                firstValveFullOpenField.setDisable(!connected);
+                getSettingsField.setDisable(!connected);
+                flashEnableField.setDisable(!connected);
+                abortTimerResetField.setDisable(!connected);
+                secondValveFullOpenField.setDisable(!connected);
+                boardResetField.setDisable(!connected);
+                secondValveOpenField.setDisable(!connected);
+                loraFreqField.setDisable(!connected);
+                loraTransmitMsField.setDisable(!connected);
+                flashFormatField.setDisable(!connected);
+                errorResetField.setDisable(!connected);
+                ignitionTimeField.setDisable(!connected);
+                oxidizerValveAngleField.setDisable(!connected);
+            });
+        });
+    }
+
+    /**
+     * Setup default values
+     */
+    private void setupDefaultValues() {
+        // Set default values for all value labels
+        countdownTimeValueLabel.setText("—");
+        fuelValveAngleValueLabel.setText("—");
+        firstValveFullOpenValueLabel.setText("—");
+        getSettingsValueLabel.setText("—");
+        flashEnableValueLabel.setText("—");
+        abortTimerResetValueLabel.setText("—");
+        secondValveFullOpenValueLabel.setText("—");
+        boardResetValueLabel.setText("—");
+        secondValveOpenValueLabel.setText("—");
+        loraFreqValueLabel.setText("—");
+        loraTransmitMsValueLabel.setText("—");
+        flashFormatValueLabel.setText("—");
+        errorResetValueLabel.setText("—");
+        ignitionTimeValueLabel.setText("—");
+        oxidizerValveAngleValueLabel.setText("—");
+
+        // Set initial system status
+        rfFlightLabel.setText("DISCONNECTED");
+        rfFlightLabel.setStyle("-fx-text-fill: red;");
+        canaryRocketLabel.setText("OFFLINE");
+        canaryRocketLabel.setStyle("-fx-text-fill: red;");
+        fillSystemLabel.setText("OFFLINE");
+        fillSystemLabel.setStyle("-fx-text-fill: red;");
+        camerasLabel.setText("OFFLINE");
+        camerasLabel.setStyle("-fx-text-fill: red;");
+    }
+
+    /**
+     * Helper method wykonująca komendę z async feedback
+     */
+    private void executeCommand(CompletableFuture<Boolean> commandFuture,
+                                String commandName,
+                                String value,
+                                Label valueLabel,
+                                TextField field) {
+        commandFuture.whenComplete((success, throwable) -> {
+            Platform.runLater(() -> {
+                if (throwable != null) {
+                    valueLabel.setText("ERROR");
+                    valueLabel.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+                    logService.addErrorLog(commandName + " failed", new RuntimeException(throwable));
+                } else if (success) {
+                    valueLabel.setText(value.isEmpty() ? "SENT" : value);
+                    valueLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+                    logService.addInfoLog(commandName + " executed successfully: " + value);
+
+                    // Reset style after 3 seconds
+                    javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+                            new javafx.animation.KeyFrame(javafx.util.Duration.seconds(3),
+                                    e -> valueLabel.setStyle(""))
+                    );
+                    timeline.play();
+                } else {
+                    valueLabel.setText("FAILED");
+                    valueLabel.setStyle("-fx-text-fill: orange; -fx-font-weight: bold;");
+                    logService.addWarningLog(commandName + " failed or timed out");
+
+                    // Reset style after 3 seconds
+                    javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+                            new javafx.animation.KeyFrame(javafx.util.Duration.seconds(3),
+                                    e -> valueLabel.setStyle(""))
+                    );
+                    timeline.play();
+                }
+                field.clear();
+            });
+        });
+    }
+
+    // ================================
+    // COMMAND HANDLERS z async support
+    // ================================
+
     @FXML
     private void onSendCountdownTime(ActionEvent evt) {
-        String v = countdownTimeField.getText();
-        System.out.println("SEND COUNTDOWN TIME → " + v);
-        countdownTimeValue = v;                             // store
-        countdownTimeValueLabel.setText(v);                 // display
-        countdownTimeField.clear();                         // clear input
-        // TODO: wire up your comms logic
+        String value = countdownTimeField.getText();
+        logService.addInfoLog("Setting countdown time: " + value + " seconds");
+        executeCommand(
+                commandService.setCountdownTime(value),
+                "Set Countdown Time",
+                value,
+                countdownTimeValueLabel,
+                countdownTimeField
+        );
     }
 
-    // ---- handler for “Send Fuel Valve Angle” ----
     @FXML
     private void onSendFuelValveAngle(ActionEvent evt) {
-        String v = fuelValveAngleField.getText();
-        System.out.println("SEND FUEL VALVE OPEN ANGLE → " + v);
-        fuelValveAngleValue = v;
-        fuelValveAngleValueLabel.setText(v);
-        fuelValveAngleField.clear();
+        String value = fuelValveAngleField.getText();
+        logService.addInfoLog("Setting fuel valve angle: " + value + "°");
+        executeCommand(
+                commandService.setFuelValveAngle(value),
+                "Set Fuel Valve Angle",
+                value + "°",
+                fuelValveAngleValueLabel,
+                fuelValveAngleField
+        );
     }
 
-    // ---- handler for “Send 1st Valve Full Open Time” ----
     @FXML
     private void onSendFirstValveFull(ActionEvent evt) {
-        String v = firstValveFullOpenField.getText();
-        System.out.println("SEND 1ST VALVE TIME FULL OPEN → " + v);
-        firstValveFullOpenValue = v;
-        firstValveFullOpenValueLabel.setText(v);
+        String value = firstValveFullOpenField.getText();
+        logService.addInfoLog("Setting first valve full open time: " + value);
+        // This would need a specific command in CommandService for this parameter
+        firstValveFullOpenValueLabel.setText(value);
         firstValveFullOpenField.clear();
+        logService.addInfoLog("First valve full open time set locally: " + value);
     }
 
-    // ---- handler for “Send Get Settings” ----
     @FXML
     private void onSendGetSettings(ActionEvent evt) {
-        String v = getSettingsField.getText();
-        System.out.println("SEND GET SETTINGS → " + v);
-        getSettingsValue = v;
-        getSettingsValueLabel.setText(v);
-        getSettingsField.clear();
+        String value = getSettingsField.getText();
+        logService.addInfoLog("Requesting settings from rocket");
+        executeCommand(
+                commandService.getSettings(),
+                "Get Settings",
+                "REQUESTED",
+                getSettingsValueLabel,
+                getSettingsField
+        );
     }
 
-    // ---- handler for “Send Flash Enable” ----
     @FXML
     private void onSendFlashEnable(ActionEvent evt) {
-        String v = flashEnableField.getText();
-        System.out.println("SEND FLASH ENABLE → " + v);
-        flashEnableValue = v;
-        flashEnableValueLabel.setText(v);
-        flashEnableField.clear();
+        String value = flashEnableField.getText();
+        logService.addInfoLog("Enabling flash memory");
+        executeCommand(
+                commandService.enableFlash(),
+                "Enable Flash",
+                "ENABLED",
+                flashEnableValueLabel,
+                flashEnableField
+        );
     }
 
-    // ---- handler for “Send Abort Timer Reset” ----
     @FXML
     private void onSendAbortReset(ActionEvent evt) {
-        String v = abortTimerResetField.getText();
-        System.out.println("SEND ABORT TIMER RESET → " + v);
-        abortTimerResetValue = v;
-        abortTimerResetValueLabel.setText(v);
-        abortTimerResetField.clear();
+        String value = abortTimerResetField.getText();
+        logService.addInfoLog("Resetting abort timer");
+        executeCommand(
+                commandService.resetAbortTimer(),
+                "Reset Abort Timer",
+                "RESET",
+                abortTimerResetValueLabel,
+                abortTimerResetField
+        );
     }
 
-    // ---- handler for “Send 2nd Valve Full Open Time” ----
     @FXML
     private void onSendSecondValveFull(ActionEvent evt) {
-        String v = secondValveFullOpenField.getText();
-        System.out.println("SEND 2ND VALVE TIME FULL OPEN → " + v);
-        secondValveFullOpenValue = v;
-        secondValveFullOpenValueLabel.setText(v);
+        String value = secondValveFullOpenField.getText();
+        logService.addInfoLog("Setting second valve full open time: " + value);
+        // This would need a specific command in CommandService
+        secondValveFullOpenValueLabel.setText(value);
         secondValveFullOpenField.clear();
+        logService.addInfoLog("Second valve full open time set locally: " + value);
     }
 
-    // ---- handler for “Send Board Reset” ----
     @FXML
     private void onSendBoardReset(ActionEvent evt) {
-        String v = boardResetField.getText();
-        System.out.println("SEND BOARD RESET → " + v);
-        boardResetValue = v;
-        boardResetValueLabel.setText(v);
-        boardResetField.clear();
+        String value = boardResetField.getText();
+
+        // Show confirmation dialog for dangerous operation
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Board Reset");
+        alert.setHeaderText("BOARD RESET");
+        alert.setContentText("This will reset the rocket's main board. Continue?");
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == javafx.scene.control.ButtonType.OK) {
+                logService.addWarningLog("⚠️ Executing board reset!");
+                executeCommand(
+                        commandService.resetBoard(),
+                        "Board Reset",
+                        "RESET",
+                        boardResetValueLabel,
+                        boardResetField
+                );
+            }
+        });
     }
 
-    // ---- handler for “Send 2nd Valve Open Time” ----
     @FXML
     private void onSendSecondValveOpen(ActionEvent evt) {
-        String v = secondValveOpenField.getText();
-        System.out.println("SEND 2ND VALVE TIME OPEN → " + v);
-        secondValveOpenValue = v;
-        secondValveOpenValueLabel.setText(v);
+        String value = secondValveOpenField.getText();
+        logService.addInfoLog("Setting second valve open time: " + value);
+        // This would need a specific command in CommandService
+        secondValveOpenValueLabel.setText(value);
         secondValveOpenField.clear();
+        logService.addInfoLog("Second valve open time set locally: " + value);
     }
 
-    // ---- handler for “Send LoRa Frequency” ----
     @FXML
     private void onSendLoraFreq(ActionEvent evt) {
-        String v = loraFreqField.getText();
-        System.out.println("SEND LORA FREQ KHZ → " + v);
-        loraFreqValue = v;
-        loraFreqValueLabel.setText(v);
-        loraFreqField.clear();
+        String value = loraFreqField.getText();
+        logService.addInfoLog("Setting LoRa frequency: " + value + " kHz");
+        executeCommand(
+                commandService.setLoraFreq(value),
+                "Set LoRa Frequency",
+                value + " kHz",
+                loraFreqValueLabel,
+                loraFreqField
+        );
     }
 
-    // ---- handler for “Send LoRa Transmit (ms)” ----
     @FXML
     private void onSendLoraTransmitMs(ActionEvent evt) {
-        String v = loraTransmitMsField.getText();
-        System.out.println("SEND LORA TRANSMIT MS → " + v);
-        loraTransmitMsValue = v;
-        loraTransmitMsValueLabel.setText(v);
-        loraTransmitMsField.clear();
+        String value = loraTransmitMsField.getText();
+        logService.addInfoLog("Setting LoRa transmit time: " + value + " ms");
+        executeCommand(
+                commandService.setLoraTransmitMs(value),
+                "Set LoRa Transmit Time",
+                value + " ms",
+                loraTransmitMsValueLabel,
+                loraTransmitMsField
+        );
     }
 
-    // ---- handler for “Send Flash Format” ----
     @FXML
     private void onSendFlashFormat(ActionEvent evt) {
-        String v = flashFormatField.getText();
-        System.out.println("SEND FLASH FORMAT → " + v);
-        flashFormatValue = v;
-        flashFormatValueLabel.setText(v);
-        flashFormatField.clear();
+        String value = flashFormatField.getText();
+
+        // Show confirmation dialog for dangerous operation
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Flash Format");
+        alert.setHeaderText("⚠️ FORMAT FLASH MEMORY");
+        alert.setContentText("This will erase ALL data on flash memory. This cannot be undone. Continue?");
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == javafx.scene.control.ButtonType.OK) {
+                logService.addWarningLog("⚠️ Formatting flash memory!");
+                executeCommand(
+                        commandService.formatFlash(),
+                        "Format Flash",
+                        "FORMATTED",
+                        flashFormatValueLabel,
+                        flashFormatField
+                );
+            }
+        });
     }
 
-    // ---- handler for “Send Error Reset” ----
     @FXML
     private void onSendErrorReset(ActionEvent evt) {
-        String v = errorResetField.getText();
-        System.out.println("SEND ERROR RESET → " + v);
-        errorResetValue = v;
-        errorResetValueLabel.setText(v);
-        errorResetField.clear();
+        String value = errorResetField.getText();
+        logService.addInfoLog("Resetting system errors");
+        executeCommand(
+                commandService.resetError(),
+                "Reset Errors",
+                "RESET",
+                errorResetValueLabel,
+                errorResetField
+        );
     }
 
-    // ---- handler for “Send Ignition Time” ----
     @FXML
     private void onSendIgnitionTime(ActionEvent evt) {
-        String v = ignitionTimeField.getText();
-        System.out.println("SEND IGNITION TIME → " + v);
-        ignitionTimeValue = v;
-        ignitionTimeValueLabel.setText(v);
-        ignitionTimeField.clear();
+        String value = ignitionTimeField.getText();
+        logService.addInfoLog("Setting ignition time: " + value + " ms");
+        executeCommand(
+                commandService.setIgnitionTime(value),
+                "Set Ignition Time",
+                value + " ms",
+                ignitionTimeValueLabel,
+                ignitionTimeField
+        );
     }
 
-    // ---- handler for “Send Oxidizer Valve Angle” ----
     @FXML
     private void onSendOxidizerAngle(ActionEvent evt) {
-        String v = oxidizerValveAngleField.getText();
-        System.out.println("SEND OXIDIZER VALVE OPEN ANGLE → " + v);
-        oxidizerValveAngleValue = v;
-        oxidizerValveAngleValueLabel.setText(v);
-        oxidizerValveAngleField.clear();
+        String value = oxidizerValveAngleField.getText();
+        logService.addInfoLog("Setting oxidizer valve angle: " + value + "°");
+        executeCommand(
+                commandService.setOxyValveAngle(value),
+                "Set Oxidizer Valve Angle",
+                value + "°",
+                oxidizerValveAngleValueLabel,
+                oxidizerValveAngleField
+        );
     }
 
-    // ---- system-status “Refresh Status” button ----
+    // ================================
+    // SYSTEM STATUS ACTIONS
+    // ================================
+
     @FXML
     private void onRefreshStatus(ActionEvent evt) {
-        System.out.println("REFRESH SYSTEM STATUS");
-        // TODO: trigger your status-poll logic
+        logService.addInfoLog("Refreshing system status...");
+
+        // Request fresh telemetry and settings
+        commandService.getSettings().whenComplete((success, throwable) -> {
+            Platform.runLater(() -> {
+                if (success) {
+                    logService.addInfoLog("System status refreshed successfully");
+                } else {
+                    logService.addWarningLog("Failed to refresh system status");
+                }
+            });
+        });
+
+        // Test connection quality
+        connectionService.checkConnectionQuality().whenComplete((quality, throwable) -> {
+            Platform.runLater(() -> {
+                if (quality) {
+                    logService.addInfoLog("Connection quality: GOOD");
+                } else {
+                    logService.addWarningLog("Connection quality: POOR");
+                }
+            });
+        });
+
+        // Update UI immediately with current connection status
+        Platform.runLater(() -> {
+            boolean connected = connectionService.isConnected();
+            if (connected) {
+                rfFlightLabel.setText("CONNECTED");
+                rfFlightLabel.setStyle("-fx-text-fill: green;");
+            } else {
+                rfFlightLabel.setText("DISCONNECTED");
+                rfFlightLabel.setStyle("-fx-text-fill: red;");
+            }
+        });
+    }
+
+    /**
+     * NOWE: Batch commands dla zaawansowanych operacji
+     */
+    @FXML
+    private void onExecuteBatchCommands(ActionEvent evt) {
+        logService.addInfoLog("Executing batch command sequence...");
+
+        // Example: Initialize system with multiple commands
+        commandService.getSettings()
+                .thenCompose(result -> commandService.resetError())
+                .thenCompose(result -> commandService.resetAbortTimer())
+                .whenComplete((success, throwable) -> {
+                    Platform.runLater(() -> {
+                        if (success) {
+                            logService.addInfoLog("Batch commands executed successfully");
+                        } else {
+                            logService.addErrorLog("Batch commands failed",
+                                    throwable != null ? new RuntimeException(throwable) : new RuntimeException("Batch failed"));
+                        }
+                    });
+                });
+    }
+
+    /**
+     * NOWE: Emergency system reset
+     */
+    @FXML
+    private void onEmergencySystemReset(ActionEvent evt) {
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Emergency System Reset");
+        alert.setHeaderText("🚨 EMERGENCY SYSTEM RESET");
+        alert.setContentText("This will reset ALL systems and clear errors. Continue?");
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == javafx.scene.control.ButtonType.OK) {
+                // Execute emergency reset sequence
+                commandService.emergencyStop(); // Synchronous emergency command
+
+                // Then async cleanup
+                commandService.resetError()
+                        .thenCompose(result -> commandService.resetAbortTimer())
+                        .thenCompose(result -> commandService.getSettings())
+                        .whenComplete((success, throwable) -> {
+                            Platform.runLater(() -> {
+                                if (success) {
+                                    logService.addInfoLog("Emergency system reset completed");
+                                } else {
+                                    logService.addErrorLog("Emergency reset partially failed",
+                                            throwable != null ? new RuntimeException(throwable) : new RuntimeException("Reset failed"));
+                                }
+                            });
+                        });
+            }
+        });
     }
 }

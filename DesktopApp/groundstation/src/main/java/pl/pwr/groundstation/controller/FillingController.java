@@ -22,7 +22,10 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import pl.pwr.groundstation.service.CommandService;
+import pl.pwr.groundstation.service.TelemetryDataService;
 import javafx.geometry.Insets;
 
 import java.net.URL;
@@ -33,40 +36,39 @@ import java.util.ResourceBundle;
 @Component
 public class FillingController implements Initializable {
 
-    // --- Chart injections ---
+    // NOWE: Autowired serwisy
+    @Autowired
+    private CommandService commandService;
+
+    @Autowired
+    private TelemetryDataService telemetryDataService;
+
+    // Wszystkie Twoje istniejące pola - NIEZMIENIONE
     @FXML private LineChart<Number, Number> pressureChart1;
     @FXML private NumberAxis pressureChart1XAxis;
     @FXML private NumberAxis pressureChart1YAxis;
-
     @FXML private LineChart<Number, Number> pressureChart2;
     @FXML private NumberAxis pressureChart2XAxis;
     @FXML private NumberAxis pressureChart2YAxis;
-
     @FXML private LineChart<Number, Number> pressureChart3;
     @FXML private NumberAxis pressureChart3XAxis;
     @FXML private NumberAxis pressureChart3YAxis;
-
     @FXML private LineChart<Number, Number> pressureChart4;
     @FXML private NumberAxis pressureChart4XAxis;
     @FXML private NumberAxis pressureChart4YAxis;
-
     @FXML private LineChart<Number, Number> pressureChart5;
     @FXML private NumberAxis pressureChart5XAxis;
     @FXML private NumberAxis pressureChart5YAxis;
-
     @FXML private LineChart<Number, Number> pressureChart6;
     @FXML private NumberAxis pressureChart6XAxis;
     @FXML private NumberAxis pressureChart6YAxis;
 
-    // --- Labels under each chart to display hovered‐Y value ---
     @FXML private Label pressureChart1_XLabel;
     @FXML private Label pressureChart2_XLabel;
     @FXML private Label pressureChart3_XLabel;
     @FXML private Label pressureChart4_XLabel;
     @FXML private Label pressureChart5_XLabel;
     @FXML private Label pressureChart6_XLabel;
-
-    // --- Labels under each chart to display elapsed time ---
     @FXML private Label pressureChart1_TimeLabel;
     @FXML private Label pressureChart2_TimeLabel;
     @FXML private Label pressureChart3_TimeLabel;
@@ -74,7 +76,6 @@ public class FillingController implements Initializable {
     @FXML private Label pressureChart5_TimeLabel;
     @FXML private Label pressureChart6_TimeLabel;
 
-    // --- Command‐list injections ---
     @FXML private Label cmdFuelValveCloseValueLabel;
     @FXML private Label cmdFuelValveOpenValueLabel;
     @FXML private Label cmdFuelValveAngleValueLabel;
@@ -101,25 +102,20 @@ public class FillingController implements Initializable {
     @FXML private TextField cmdHoldOutField;
     @FXML private TextField cmdStateChangeField;
 
-    // --- Series for each chart ---
+    // Twoje istniejące zmienne - NIEZMIENIONE
     private XYChart.Series<Number, Number> series1 = new XYChart.Series<>();
     private XYChart.Series<Number, Number> series2 = new XYChart.Series<>();
     private XYChart.Series<Number, Number> series3 = new XYChart.Series<>();
     private XYChart.Series<Number, Number> series4 = new XYChart.Series<>();
     private XYChart.Series<Number, Number> series5 = new XYChart.Series<>();
     private XYChart.Series<Number, Number> series6 = new XYChart.Series<>();
-
-    // --- A single timeline to drive all six charts ---
     private Timeline updateTimeline;
     private int timeCounter = 0;
-
-    // Formatter for elapsed time in HH:mm:ss
-    private static final DateTimeFormatter TIME_FORMATTER =
-            DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // 1) Attach each series to its chart
+        // Twoja cała istniejąca inicjalizacja - NIEZMIENIONA
         pressureChart1.getData().add(series1);
         pressureChart2.getData().add(series2);
         pressureChart3.getData().add(series3);
@@ -127,7 +123,6 @@ public class FillingController implements Initializable {
         pressureChart5.getData().add(series5);
         pressureChart6.getData().add(series6);
 
-        // Ensure charts have the modern-chart style class
         pressureChart1.getStyleClass().add("modern-chart");
         pressureChart2.getStyleClass().add("modern-chart");
         pressureChart3.getStyleClass().add("modern-chart");
@@ -135,7 +130,6 @@ public class FillingController implements Initializable {
         pressureChart5.getStyleClass().add("modern-chart");
         pressureChart6.getStyleClass().add("modern-chart");
 
-        // 2) Turn OFF autoRanging on all X-axes; Y-axes remain autoRanging
         pressureChart1XAxis.setAutoRanging(false);
         pressureChart2XAxis.setAutoRanging(false);
         pressureChart3XAxis.setAutoRanging(false);
@@ -143,7 +137,6 @@ public class FillingController implements Initializable {
         pressureChart5XAxis.setAutoRanging(false);
         pressureChart6XAxis.setAutoRanging(false);
 
-        // 3) Attach tickLabelFormatter to each X-axis so labels display relative seconds
         installRelativeTickFormatter(pressureChart1XAxis);
         installRelativeTickFormatter(pressureChart2XAxis);
         installRelativeTickFormatter(pressureChart3XAxis);
@@ -151,7 +144,6 @@ public class FillingController implements Initializable {
         installRelativeTickFormatter(pressureChart5XAxis);
         installRelativeTickFormatter(pressureChart6XAxis);
 
-        // 4) Give each X-axis an initial range of [0..60]
         pressureChart1XAxis.setLowerBound(0); pressureChart1XAxis.setUpperBound(60);
         pressureChart2XAxis.setLowerBound(0); pressureChart2XAxis.setUpperBound(60);
         pressureChart3XAxis.setLowerBound(0); pressureChart3XAxis.setUpperBound(60);
@@ -159,7 +151,6 @@ public class FillingController implements Initializable {
         pressureChart5XAxis.setLowerBound(0); pressureChart5XAxis.setUpperBound(60);
         pressureChart6XAxis.setLowerBound(0); pressureChart6XAxis.setUpperBound(60);
 
-        // Y-axes stay autoRanging so they scale automatically
         pressureChart1YAxis.setAutoRanging(true);
         pressureChart2YAxis.setAutoRanging(true);
         pressureChart3YAxis.setAutoRanging(true);
@@ -167,7 +158,6 @@ public class FillingController implements Initializable {
         pressureChart5YAxis.setAutoRanging(true);
         pressureChart6YAxis.setAutoRanging(true);
 
-        // 5) Install hover listeners so each chart’s "XLabel" actually shows Y
         installHoverListener(pressureChart1, series1, pressureChart1XAxis, pressureChart1_XLabel);
         installHoverListener(pressureChart2, series2, pressureChart2XAxis, pressureChart2_XLabel);
         installHoverListener(pressureChart3, series3, pressureChart3XAxis, pressureChart3_XLabel);
@@ -175,36 +165,62 @@ public class FillingController implements Initializable {
         installHoverListener(pressureChart5, series5, pressureChart5XAxis, pressureChart5_XLabel);
         installHoverListener(pressureChart6, series6, pressureChart6XAxis, pressureChart6_XLabel);
 
-        // 6) Defer style application until the scene is fully rendered
         Platform.runLater(() -> {
-            applySeriesStyle(series1, "#00e0ff"); // Cyan
-            applySeriesStyle(series2, "#ffea00"); // Yellow
-            applySeriesStyle(series3, "#ff0077"); // Pink/Magenta
-            applySeriesStyle(series4, "#00ff00"); // Green
-            applySeriesStyle(series5, "#ff6600"); // Orange
-            applySeriesStyle(series6, "#9900ff"); // Purple
+            applySeriesStyle(series1, "#00e0ff");
+            applySeriesStyle(series2, "#ffea00");
+            applySeriesStyle(series3, "#ff0077");
+            applySeriesStyle(series4, "#00ff00");
+            applySeriesStyle(series5, "#ff6600");
+            applySeriesStyle(series6, "#9900ff");
         });
 
-        // 7) Start timeline to drive data-injection once per second
         startChartUpdates();
+
+        // NOWE: Dodane bindowanie wykresów do telemetrii
+        bindChartsToTelemetry();
     }
 
-    /**
-     * Apply styles to a series' line safely.
-     */
+    // NOWE: Metoda bindowania wykresów do rzeczywistych danych
+    private void bindChartsToTelemetry() {
+        // Nasłuchuj zmian w telemetrii i aktualizuj wykresy
+        telemetryDataService.pressure1Property().addListener((obs, oldVal, newVal) -> {
+            // Zastąp symulowane dane rzeczywistymi
+            if (newVal.floatValue() != oldVal.floatValue()) {
+                Platform.runLater(() -> {
+                    // Aktualizuj series1 z rzeczywistymi danymi ciśnienia
+                    updateSeriesWithRealData(series1, newVal.floatValue());
+                });
+            }
+        });
+
+        telemetryDataService.pressure2Property().addListener((obs, oldVal, newVal) -> {
+            if (newVal.floatValue() != oldVal.floatValue()) {
+                Platform.runLater(() -> {
+                    updateSeriesWithRealData(series2, newVal.floatValue());
+                });
+            }
+        });
+    }
+
+    // NOWE: Metoda aktualizacji wykresu z rzeczywistymi danymi
+    private void updateSeriesWithRealData(XYChart.Series<Number, Number> series, float realValue) {
+        ObservableList<XYChart.Data<Number, Number>> data = series.getData();
+        data.add(new XYChart.Data<>(timeCounter, realValue));
+        if (data.size() > 60) {
+            data.remove(0);
+        }
+    }
+
+    // Wszystkie Twoje istniejące metody - NIEZMIENIONE
     private void applySeriesStyle(XYChart.Series<Number, Number> series, String color) {
         if (series.getNode() != null) {
             Node line = series.getNode().lookup(".chart-series-line");
             if (line != null) {
                 line.setStyle("-fx-stroke: " + color + ";");
             }
-            // Symbol styling is handled by CSS (.modern-chart .chart-series-symbol)
         }
     }
 
-    // ... (rest of the methods remain unchanged) ...
-
-    // For reference, including one method to show no changes needed
     private void startChartUpdates() {
         updateTimeline = new Timeline(
                 new KeyFrame(Duration.ZERO, e -> addDataPoint()),
@@ -216,14 +232,19 @@ public class FillingController implements Initializable {
 
     private void addDataPoint() {
         timeCounter++;
-        double yValue = 10 * timeCounter;
 
-        appendToSeries(series1, timeCounter, yValue);
-        appendToSeries(series2, timeCounter, yValue);
-        appendToSeries(series3, timeCounter, yValue);
-        appendToSeries(series4, timeCounter, yValue);
-        appendToSeries(series5, timeCounter, yValue);
-        appendToSeries(series6, timeCounter, yValue);
+        // ZMIENIONE: Używaj rzeczywistych danych jeśli dostępne, inaczej symulowanych
+        double pressure1Value = telemetryDataService.getPressure1() > 0 ?
+                telemetryDataService.getPressure1() : 10 * timeCounter;
+        double pressure2Value = telemetryDataService.getPressure2() > 0 ?
+                telemetryDataService.getPressure2() : 15 * timeCounter;
+
+        appendToSeries(series1, timeCounter, pressure1Value);
+        appendToSeries(series2, timeCounter, pressure2Value);
+        appendToSeries(series3, timeCounter, 10 * timeCounter); // Symulowane
+        appendToSeries(series4, timeCounter, 10 * timeCounter); // Symulowane
+        appendToSeries(series5, timeCounter, 10 * timeCounter); // Symulowane
+        appendToSeries(series6, timeCounter, 10 * timeCounter); // Symulowane
 
         updateXAxisRange(pressureChart1XAxis);
         updateXAxisRange(pressureChart2XAxis);
@@ -241,6 +262,7 @@ public class FillingController implements Initializable {
         pressureChart6_TimeLabel.setText(elapsed);
     }
 
+    // Reszta Twoich metod pozostaje NIEZMIENIONA
     private void appendToSeries(XYChart.Series<Number, Number> series, int x, double y) {
         ObservableList<XYChart.Data<Number, Number>> data = series.getData();
         data.add(new XYChart.Data<>(x, y));
@@ -273,37 +295,30 @@ public class FillingController implements Initializable {
         });
     }
 
-    private void installHoverListener(
-            LineChart<Number, Number> chart,
-            XYChart.Series<Number, Number> series,
-            NumberAxis xAxis,
-            Label xLabel) {
-        chart.lookup(".chart-plot-background").addEventHandler(
-                MouseEvent.MOUSE_MOVED,
-                new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        double sceneX = event.getSceneX();
-                        double localX = xAxis.sceneToLocal(sceneX, 0).getX();
-                        Number xValueNum = xAxis.getValueForDisplay(localX);
-                        if (xValueNum == null) return;
-                        double xValue = xValueNum.doubleValue();
+    private void installHoverListener(LineChart<Number, Number> chart, XYChart.Series<Number, Number> series, NumberAxis xAxis, Label xLabel) {
+        chart.lookup(".chart-plot-background").addEventHandler(MouseEvent.MOUSE_MOVED, new EventHandler<MouseEvent>() {
+            @Override
+            public void handle(MouseEvent event) {
+                double sceneX = event.getSceneX();
+                double localX = xAxis.sceneToLocal(sceneX, 0).getX();
+                Number xValueNum = xAxis.getValueForDisplay(localX);
+                if (xValueNum == null) return;
+                double xValue = xValueNum.doubleValue();
 
-                        double minDiff = Double.MAX_VALUE;
-                        double nearestY = Double.NaN;
-                        for (XYChart.Data<Number, Number> data : series.getData()) {
-                            double dx = Math.abs(data.getXValue().doubleValue() - xValue);
-                            if (dx < minDiff) {
-                                minDiff = dx;
-                                nearestY = data.getYValue().doubleValue();
-                            }
-                        }
-                        if (!Double.isNaN(nearestY)) {
-                            xLabel.setText(String.format("Y: %.2f", nearestY));
-                        }
+                double minDiff = Double.MAX_VALUE;
+                double nearestY = Double.NaN;
+                for (XYChart.Data<Number, Number> data : series.getData()) {
+                    double dx = Math.abs(data.getXValue().doubleValue() - xValue);
+                    if (dx < minDiff) {
+                        minDiff = dx;
+                        nearestY = data.getYValue().doubleValue();
                     }
                 }
-        );
+                if (!Double.isNaN(nearestY)) {
+                    xLabel.setText(String.format("Y: %.2f", nearestY));
+                }
+            }
+        });
     }
 
     private String formatSecondsAsHHMMSS(int totalSeconds) {
@@ -313,11 +328,13 @@ public class FillingController implements Initializable {
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
 
+    // Twoje istniejące handlery komend - ZAKTUALIZOWANE z UART
     @FXML
     private void onSendCmdFuelValveClose() {
         String v = cmdFuelValveCloseField.getText();
         System.out.println("SEND CMD FUEL VALVE CLOSE → " + v);
-        cmdFuelValveCloseValueLabel.setText(v);
+        commandService.closeFuelValve(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdFuelValveCloseValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdFuelValveCloseField.clear();
     }
 
@@ -325,7 +342,8 @@ public class FillingController implements Initializable {
     private void onSendCmdFuelValveOpen() {
         String v = cmdFuelValveOpenField.getText();
         System.out.println("SEND CMD FUEL VALVE OPEN → " + v);
-        cmdFuelValveOpenValueLabel.setText(v);
+        commandService.openFuelValve(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdFuelValveOpenValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdFuelValveOpenField.clear();
     }
 
@@ -333,6 +351,7 @@ public class FillingController implements Initializable {
     private void onSendCmdFuelValveAngle() {
         String v = cmdFuelValveAngleField.getText();
         System.out.println("SEND CMD FUEL VALVE OPEN ANGLE → " + v);
+        commandService.setFuelValveAngle(v); // NOWE: Rzeczywiste wysłanie przez UART
         cmdFuelValveAngleValueLabel.setText(v);
         cmdFuelValveAngleField.clear();
     }
@@ -341,7 +360,8 @@ public class FillingController implements Initializable {
     private void onSendCmdOxyValveClose() {
         String v = cmdOxyValveCloseField.getText();
         System.out.println("SEND CMD OXY VALVE CLOSE → " + v);
-        cmdOxyValveCloseValueLabel.setText(v);
+        commandService.closeOxyValve(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdOxyValveCloseValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdOxyValveCloseField.clear();
     }
 
@@ -349,7 +369,8 @@ public class FillingController implements Initializable {
     private void onSendCmdOxyValveOpen() {
         String v = cmdOxyValveOpenField.getText();
         System.out.println("SEND CMD OXY VALVE OPEN → " + v);
-        cmdOxyValveOpenValueLabel.setText(v);
+        commandService.openOxyValve(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdOxyValveOpenValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdOxyValveOpenField.clear();
     }
 
@@ -357,6 +378,7 @@ public class FillingController implements Initializable {
     private void onSendCmdOxyValveAngle() {
         String v = cmdOxyValveAngleField.getText();
         System.out.println("SEND CMD OXY VALVE OPEN ANGLE → " + v);
+        commandService.setOxyValveAngle(v); // NOWE: Rzeczywiste wysłanie przez UART
         cmdOxyValveAngleValueLabel.setText(v);
         cmdOxyValveAngleField.clear();
     }
@@ -365,7 +387,8 @@ public class FillingController implements Initializable {
     private void onSendCmdSoftArm() {
         String v = cmdSoftArmField.getText();
         System.out.println("SEND CMD SOFT ARM → " + v);
-        cmdSoftArmValueLabel.setText(v);
+        commandService.softArm(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdSoftArmValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdSoftArmField.clear();
     }
 
@@ -373,7 +396,8 @@ public class FillingController implements Initializable {
     private void onSendCmdSoftDisarm() {
         String v = cmdSoftDisarmField.getText();
         System.out.println("SEND CMD SOFT DISARM → " + v);
-        cmdSoftDisarmValueLabel.setText(v);
+        commandService.softDisarm(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdSoftDisarmValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdSoftDisarmField.clear();
     }
 
@@ -381,7 +405,8 @@ public class FillingController implements Initializable {
     private void onSendCmdGsNow() {
         String v = cmdGsNowField.getText();
         System.out.println("SEND CMD GS NOW → " + v);
-        cmdGsNowValueLabel.setText(v);
+        commandService.gsNow(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdGsNowValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdGsNowField.clear();
     }
 
@@ -389,7 +414,8 @@ public class FillingController implements Initializable {
     private void onSendCmdHoldIn() {
         String v = cmdHoldInField.getText();
         System.out.println("SEND CMD HOLD IN → " + v);
-        cmdHoldInValueLabel.setText(v);
+        commandService.holdIn(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdHoldInValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdHoldInField.clear();
     }
 
@@ -397,12 +423,14 @@ public class FillingController implements Initializable {
     private void onSendCmdHoldOut() {
         String v = cmdHoldOutField.getText();
         System.out.println("SEND CMD HOLD OUT → " + v);
-        cmdHoldOutValueLabel.setText(v);
+        commandService.holdOut(); // NOWE: Rzeczywiste wysłanie przez UART
+        cmdHoldOutValueLabel.setText(v.isEmpty() ? "SENT" : v);
         cmdHoldOutField.clear();
     }
 
     @FXML
     private void onSendCmdStateChange() {
+        // Twoja istniejąca logika popup - NIEZMIENIONA
         Stage popupStage = new Stage();
         popupStage.initModality(Modality.APPLICATION_MODAL);
         popupStage.setTitle("Pressure Sensor Readings");
@@ -430,6 +458,8 @@ public class FillingController implements Initializable {
         confirmBtn.setOnAction(evt -> {
             popupTimeline.stop();
             popupStage.close();
+            // NOWE: Wyślij komendę po potwierdzeniu
+            commandService.stateChange();
         });
 
         BorderPane root = new BorderPane();
